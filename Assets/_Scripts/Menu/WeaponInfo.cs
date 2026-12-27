@@ -1,33 +1,24 @@
-using System.Collections.Generic;
-using System.Linq;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-[System.Serializable]
-public class WeaponInfoItem
-{
-    public string name;
-    public Sprite sprite;    
-    public string description;
-}
-
+/// <summary>Panel with the picture and the specs of a weapon.</summary>
 public class WeaponInfo : MonoBehaviour
 {
-    public List<WeaponInfoItem> weaponInfos;
     public TextMeshProUGUI titleText;
     public TextMeshProUGUI infoText;
     public Image infoImage;
 
-    public void SetInfo(string weaponName)
-    {
-        WeaponInfoItem info = weaponInfos.FirstOrDefault(i => i.name == weaponName);
+    [Header("Empty hardpoint")]
+    [SerializeField] string emptyTitle = "EMPTY";
+    [SerializeField] string emptyDescription = "[NO WEAPON]";
+    [SerializeField] Sprite emptySprite;
 
-        if (info != null)
-        {
-            infoText.text = info.description;
-            infoImage.sprite = info.sprite;
-            titleText.text = info.name;
-        }
+    /// <param name="weapon">Null for an empty hardpoint.</param>
+    public void Show(WeaponDefinition weapon)
+    {
+        titleText.text = weapon != null ? weapon.displayName : emptyTitle;
+        infoText.text = weapon != null ? weapon.description : emptyDescription;
+        infoImage.sprite = weapon != null ? weapon.preview : emptySprite;
     }
 }

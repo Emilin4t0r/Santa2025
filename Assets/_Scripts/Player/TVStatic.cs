@@ -1,34 +1,34 @@
+using System.Collections;
 using UnityEngine;
 
 public class TVStatic : MonoBehaviour
 {
+    const float Jitter = 0.2f;
 
-    Transform img;
-    bool doStatic;
+    Transform image;
+    Coroutine running;
 
-    private void Start()
+    void Awake()
     {
-        img = transform.GetChild(0);
-        ToggleStatic(false);
+        image = transform.GetChild(0);
+        image.gameObject.SetActive(false);
     }
 
-    public void ToggleStatic(bool yesno)
+    public void Play(float duration)
     {
-        doStatic = yesno;
-        img.gameObject.SetActive(yesno);
+        if (running != null) StopCoroutine(running);
+        running = StartCoroutine(Run(duration));
     }
 
-    void JitterImage()
+    IEnumerator Run(float duration)
     {
-        img.transform.localPosition = Vector3.zero;
-        float x = Random.Range(-0.2f, 0.2f);
-        float y = Random.Range(-0.2f, 0.2f);
-        img.transform.localPosition = new Vector3(x, y, 0);
-    }
-
-    private void Update()
-    {
-        if (doStatic)
-            JitterImage();
+        image.gameObject.SetActive(true);
+        for (float t = 0; t < duration; t += Time.deltaTime)
+        {
+            image.localPosition = new Vector3(Random.Range(-Jitter, Jitter), Random.Range(-Jitter, Jitter), 0);
+            yield return null;
+        }
+        image.gameObject.SetActive(false);
+        running = null;
     }
 }

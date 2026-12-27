@@ -42,7 +42,7 @@ AudioSource:
   m_Enabled: 1
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: 24300002, guid: c14fc92f29e927a44bcb5166314a9118, type: 2}
-  m_audioClip: {fileID: 8300000, guid: 96b5502f2acb2304198828e5d58a72da, type: 3}
+  m_audioClip: {fileID: 0}
   m_Resource: {fileID: 8300000, guid: 96b5502f2acb2304198828e5d58a72da, type: 3}
   m_PlayOnAwake: 1
   m_Volume: 0.7
@@ -2172,6 +2172,8 @@ GameObject:
   - component: {fileID: 3910790741541197771}
   - component: {fileID: 4309372759076694684}
   - component: {fileID: 2636427578931482135}
+  - component: {fileID: 95180454722548387}
+  - component: {fileID: 804067800446697134}
   m_Layer: 9
   m_Name: EnemySanta
   m_TagString: Enemy
@@ -2259,11 +2261,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   maxSpeed: 175
   moveAcceleration: 8
-  currentMoveSpeed: 0
   maxTurnRate: 30
-  lateralDampen: 1
-  minDistFromGround: 10
-  currentVelocity: {x: 0, y: 0, z: 0}
   forwardProbeDistance: 500
   groundClearanceThreshold: 50
   escapeDuration: 5
@@ -2273,9 +2271,6 @@ MonoBehaviour:
   reengageDistanceMultiplier: 1.6
   reengageExtraDistance: 100
   minTimeBetweenDisengages: 8
-  state: 0
-  target: {fileID: 0}
-  turnAmt: 0
 --- !u!114 &4309372759076694684
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2291,19 +2286,18 @@ MonoBehaviour:
   gunMuzzles:
   - {fileID: 3670047663290536064}
   - {fileID: 6976284243374152283}
+  bulletPrefab: {fileID: 3130551460163936705, guid: 6eab430744c3bfd4899b66397ecc5d7f, type: 3}
+  muzzleFlashPrefab: {fileID: 6203035767376176428, guid: 83f4bb4f5f3ad7c489c51040d246ed82, type: 3}
   shootForce: 950
   inaccuracy: 0.015
   shootFrequency: {x: 0.5, y: 5}
   shotsPerBurst: {x: 1, y: 14}
-  nextShootTime: 0
-  bulletPrefab: {fileID: 3130551460163936705, guid: 6eab430744c3bfd4899b66397ecc5d7f, type: 3}
-  muzzleFlashPrefab: {fileID: 6203035767376176428, guid: 83f4bb4f5f3ad7c489c51040d246ed82, type: 3}
-  deathParticle: {fileID: 7070465220517492653, guid: 79cb3226db845d349bcc6607437ee214, type: 3}
-  hitPoints: 100
+  reactionTime: {x: 0.2, y: 2}
   trackCollider: {fileID: 937771734242039004}
   aircraftVisual: {fileID: 9086790706170804789}
   visualRollAmt: 100
   trail: {fileID: 839146255487652759}
+  deathParticle: {fileID: 7070465220517492653, guid: 79cb3226db845d349bcc6607437ee214, type: 3}
 --- !u!114 &2636427578931482135
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2316,10 +2310,34 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a15637822257bbd4d9ee9d28076069c3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  player: {fileID: 0}
   flybySpeedThreshold: 150
   soundTriggeringOffset: 1
   flybyTriggerDistance: 100
+--- !u!114 &95180454722548387
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1044137971146318919}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 30009689d033c95489f02247373bf23c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  max: 100
+--- !u!114 &804067800446697134
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1044137971146318919}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fc7d4c9866df343469e0be79d0d4991a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &1222205446545187329
 GameObject:
   m_ObjectHideFlags: 0
@@ -5357,13 +5375,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1b13c523834bb5d41ace2f1f4332050d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  move: {fileID: 3910790741541197771}
   pitchLimit: 5
   yawLimit: 5
   rollLimit: 5
   projectileSpeed: 950
-  useRigidbodyIfAvailable: 1
-  shooterRigidbody: {fileID: 0}
 --- !u!1 &2248400866438124407
 GameObject:
   m_ObjectHideFlags: 0
@@ -11542,12 +11557,6 @@ MonoBehaviour:
   radius: 1250
   coneAngle: 54
   detectionInterval: 0.1
-  layerMask:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  readyToFire: 0
-  moveScript: {fileID: 3910790741541197771}
-  utils: {fileID: 4309372759076694684}
 --- !u!1 &5684259006729100716
 GameObject:
   m_ObjectHideFlags: 0

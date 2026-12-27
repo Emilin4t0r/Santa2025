@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 19b82d35f671c2042a44b78a5549256b, type: 3}
+  m_Name: LONGBOW
+  m_EditorClassIdentifier: 
+  id: longbow
+  displayName: LONGBOW
+  description: 'Type:\t\t\tHeavy Air-to-Air Missile\nRange:\t\tVery Long\nManeuverability:
+    \tSlow\nSeeker:\t\tRadar\nAmount:\t\t1 Missile'
+  preview: {fileID: 21300000, guid: 030c29b61bab70d47adcb431eaebe0db, type: 3}
+  prefab: {fileID: 2572076807807336344, guid: 1c1bc10dbbe2d4e4887cc3f2508472c5, type: 3}
+  group: 4
+  size: 1
+  mountRotation: {x: 0, y: 0, z: 0}

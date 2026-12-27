@@ -5,26 +5,29 @@ public class JetExhaust : MonoBehaviour
     public Light exhaustLight;
     public ParticleSystem flameParticle;
     public AudioSource flyingSound;
-    float flyingSoundBaseVol;
 
-    AirplaneController ac;
+    static readonly Color FlameColor = new(1f, 0.8431373f, 0.1411765f);
 
-    private void Start()
+    float baseVolume;
+    AirplaneController controller;
+
+    void Start()
     {
-        ac = AirplaneController.instance;
-        flyingSoundBaseVol = flyingSound.volume;
+        controller = GetComponentInParent<AirplaneController>();
+        baseVolume = flyingSound.volume;
     }
 
-    private void FixedUpdate()
+    void FixedUpdate()
     {
-        float thr = ac.thrustPercent;
-
-        exhaustLight.intensity = thr;
+        float throttle = controller.thrustPercent;
+        exhaustLight.intensity = throttle;
 
         var main = flameParticle.main;
-        main.startColor = new Color(1f, 0.8431373f, 0.1411765f, thr / 3);
+        var color = FlameColor;
+        color.a = throttle / 3;
+        main.startColor = color;
 
-        flyingSound.pitch = 0.8f + (thr / 3);
-        flyingSound.volume = Mathf.Max(flyingSoundBaseVol * thr, 0.1f);
+        flyingSound.pitch = 0.8f + throttle / 3;
+        flyingSound.volume = Mathf.Max(baseVolume * throttle, 0.1f);
     }
 }

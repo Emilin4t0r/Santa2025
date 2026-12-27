@@ -90,7 +90,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5414696691367139128, guid: 7ee428a6fe1f3a844aae826b7124edc7, type: 3}
       propertyPath: m_text
-      value: Gifts reload selected weapon
+      value: Gifts reload all weapons
       objectReference: {fileID: 0}
     - target: {fileID: 5414696691367139128, guid: 7ee428a6fe1f3a844aae826b7124edc7, type: 3}
       propertyPath: m_fontSize

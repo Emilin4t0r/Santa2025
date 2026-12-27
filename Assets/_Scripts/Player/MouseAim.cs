@@ -1,50 +1,48 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
+/// <summary>The virtual stick: a cursor that the mouse pushes around the screen.</summary>
 public class MouseAim : MonoBehaviour
 {
+    // Stick is this far out at full deflection of the controls, which leaves some dead travel at the edges
+    const float FullDeflection = 75f;
+
+    public static MouseAim Instance { get; private set; }
+
     public RectTransform fakeCursor;
-    public float baseSensitivity;
-    public static float Xcoord;
-    public static float Ycoord;
-
-    private Vector2 fakePos;
     public RectTransform canvasRect;
-
+    public float baseSensitivity;
+    [Tooltip("Value at the edge of the screen. 75 is full deflection.")]
     public float steerForce = 2f;
+
+    Vector2 position;
+
+    /// <summary>1 is full deflection. Goes beyond 1 near the edges of the screen.</summary>
+    public Vector2 Stick { get; private set; }
+
+    void Awake() => Instance = this;
+
+    void OnDestroy()
+    {
+        if (Instance == this) Instance = null;
+    }
 
     void Start()
     {
         Cursor.visible = false;
         Cursor.lockState = CursorLockMode.Locked;
-
-        fakePos = Vector2.zero;
     }
 
-    void Update()
+    public void Move(Vector2 mouseDelta)
     {
-        if (SettingsToggler.gamePaused) return;
+        Vector2 edge = canvasRect.sizeDelta * 0.5f;
+        position += mouseDelta * (baseSensitivity * Settings.MouseSensitivity);
+        position = Vector2.Max(-edge, Vector2.Min(edge, position));
+        fakeCursor.anchoredPosition = position;
+        Stick = position / edge * (steerForce / FullDeflection);
+    }
 
-        // Get mouse movement (not position)
-        float dx = Input.GetAxisRaw("Mouse X");
-        float dy = Input.GetAxisRaw("Mouse Y");
-
-        // Apply your own sensitivity
-        fakePos += new Vector2(dx, dy) * baseSensitivity * Settings.mouseSensitivity;
-
-        // Clamp to screen/canvas edges
-        float halfW = canvasRect.sizeDelta.x * 0.5f;
-        float halfH = canvasRect.sizeDelta.y * 0.5f;
-
-        fakePos.x = Mathf.Clamp(fakePos.x, -halfW, halfW);
-        fakePos.y = Mathf.Clamp(fakePos.y, -halfH, halfH);
-
-        // Move fake cursor
-        fakeCursor.anchoredPosition = fakePos;
-
-        // Convert to steering (-1 to 1)
-        Xcoord = (fakePos.x / halfW) * steerForce;
-        Ycoord = (fakePos.y / halfH) * steerForce;
+    public void SetVisible(bool visible)
+    {
+        if (fakeCursor != null) fakeCursor.gameObject.SetActive(visible);
     }
 }

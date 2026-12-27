@@ -1,71 +1,55 @@
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
-using System.Linq;
 
+/// <summary>Shows the weapons this aircraft carries, in the order of their hotkeys.</summary>
 public class HUDWeapons : MonoBehaviour
 {
+    const int SlotsOnLeftSide = 3;
+    const float RightSideHotkeyX = 30f;
+
+    [Tooltip("One for every weapon group.")]
     public List<HUDWeapon> weapons;
     public List<Transform> hudSlots;
-    [HideInInspector] public List<HUDWeapon> availableWeapons;
-    TextMeshProUGUI HUDActiveWeaponText;
+    [SerializeField] TextMeshProUGUI activeWeaponText;
 
-    private void Awake()
+    WeaponsRig rig;
+
+    void Start()
     {
-        HUDActiveWeaponText = GameObject.Find("ACTIVEWEAPON").GetComponent<TextMeshProUGUI>();
-        availableWeapons = new List<HUDWeapon>(weapons);
+        transform.localPosition += new Vector3(0, HUD.VerticalOffset, 0);
+        rig = GetComponentInParent<PlayerAircraft>().Weapons;
+
+        foreach (var weapon in weapons) weapon.gameObject.SetActive(false);
+        for (int i = 0; i < rig.Available.Count; i++) Show(rig.Available[i], i);
+
+        rig.CurrentChanged += ShowSelected;
+        ShowSelected(rig.Current);
     }
 
-    private void Start()
+    void Show(WeaponSystem system, int slot)
     {
-        transform.localPosition += new Vector3(0, HUD.hudOffset, 0);
-    }
-
-    public HUDWeapon SetSelectedHUDWeapon(int weapon)
-    {
-        DeactivateAllHUDWeapons();
-        var hudWpn = availableWeapons[weapon];
-        hudWpn.Select();
-        HUDActiveWeaponText.text = hudWpn.id;
-        return hudWpn;
-    }
-
-    void DeactivateAllHUDWeapons()
-    {        
-        foreach (var wpn in weapons)
+        var weapon = weapons.Find(w => w.Group == system.Group);
+        weapon.gameObject.SetActive(true);
+        weapon.SetHotkey(slot + 1);
+        weapon.transform.localPosition = hudSlots[slot].localPosition;
+        if (slot >= SlotsOnLeftSide)
         {
-            wpn.Deselect();
+            var hotkey = weapon.hotkeyText.transform;
+            hotkey.localPosition = new Vector3(RightSideHotkeyX, hotkey.localPosition.y, hotkey.localPosition.z);
         }
+        weapon.SetAmmo(system.Ammo);
+        system.AmmoChanged += weapon.SetAmmo;
     }
 
-    public void ExcludeHUDWeapon(WeaponsSelector.WeaponType weapon)
+    void ShowSelected(WeaponSystem current)
     {
-        switch (weapon)
+        activeWeaponText.text = "";
+        foreach (var weapon in weapons)
         {
-            case WeaponsSelector.WeaponType.SingleGuns:
-                weapons[0].gameObject.SetActive(false);
-                availableWeapons.Remove(weapons[0]);
-                break;
-            case WeaponsSelector.WeaponType.ChainGuns:
-                weapons[1].gameObject.SetActive(false);
-                availableWeapons.Remove(weapons[1]);
-                break;
-            case WeaponsSelector.WeaponType.AirBurst:
-                weapons[2].gameObject.SetActive(false);
-                availableWeapons.Remove(weapons[2]);
-                break;
-            case WeaponsSelector.WeaponType.IRMissiles:
-                weapons[3].gameObject.SetActive(false);
-                availableWeapons.Remove(weapons[3]);
-                break;
-            case WeaponsSelector.WeaponType.RadarMissiles:
-                weapons[4].gameObject.SetActive(false);
-                availableWeapons.Remove(weapons[4]);
-                break;
-            case WeaponsSelector.WeaponType.SwarmMissiles:
-                weapons[5].gameObject.SetActive(false);
-                availableWeapons.Remove(weapons[5]);                
-                break;
-        }        
+            bool selected = current != null && weapon.Group == current.Group;
+            weapon.SetSelected(selected);
+            if (selected) activeWeaponText.text = weapon.id;
+        }
     }
 }

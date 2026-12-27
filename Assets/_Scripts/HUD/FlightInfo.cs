@@ -1,62 +1,39 @@
-using NUnit.Framework.Constraints;
-using System.Collections;
-using System.Collections.Generic;
-using System.Net.NetworkInformation;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
+/// <summary>Speed, altitude, throttle, health, flaps and flares.</summary>
 public class FlightInfo : MonoBehaviour
 {
-    AirplaneController ac;
-    AircraftUtils au;
+    const float MetresPerSecondToKmh = 3.6f;
 
     public TextMeshProUGUI spd, alt, thr, hp, flp, flares;
     public Image hpImg;
     public Slider thrSlider, hpSlider;
 
-    bool showFlares;
-    Countermeasures countermeasures;
-    int flaresLeft;
+    PlayerAircraft player;
 
-    private void Start()
+    void Start()
     {
-        ac = AirplaneController.instance;
-        au = AircraftUtils.instance;
-        countermeasures = GameObject.Find("WeaponsDupe").transform.Find("CountermeasuresParent").GetComponent<Countermeasures>();
-        flaresLeft = countermeasures.flares.Count;
-        if (flaresLeft == 0)
-        {
-            flares.transform.parent.gameObject.SetActive(false);
-            showFlares = false;
-        }
-        else { 
-            showFlares = true; 
-        }
+        player = GetComponentInParent<PlayerAircraft>();
+        flares.transform.parent.gameObject.SetActive(player.Weapons.Countermeasures.Ammo > 0);
     }
 
-    private void FixedUpdate()
+    void Update()
     {
-        float speed = ac.rb.linearVelocity.magnitude * 3.6f;
-        int health = (int)au.health;
-        
+        var controller = player.Controller;
+        float health = player.Combatant.Health.Percent;
 
-        spd.text = "SPD: " + ((int)speed).ToString("D4") + " km/h";
-        alt.text = "ALT: " + ((int)ac.transform.position.y).ToString("D4") + " m";
-        thr.text = "THR: " + (int)(ac.thrustPercent * 100) + "%";
-        hp.text = "HP: " + health + "%";
-        flp.text = ac.flap > 0 ? " FLAPS: ON" : " FLAPS: OFF";        
+        spd.text = $"SPD: {(int)(player.Body.linearVelocity.magnitude * MetresPerSecondToKmh):D4} km/h";
+        alt.text = $"ALT: {(int)player.transform.position.y:D4} m";
+        thr.text = $"THR: {(int)(controller.thrustPercent * 100)}%";
+        hp.text = $"HP: {Mathf.CeilToInt(health)}%";
+        flp.text = controller.FlapsOut ? " FLAPS: ON" : " FLAPS: OFF";
+        flares.text = player.Weapons.Countermeasures.Ammo.ToString("0");
 
-        if (showFlares)
-        {
-            flaresLeft = countermeasures.flares.Count;
-            flares.text = flaresLeft.ToString("0");
-        }
-
-        thrSlider.value = ac.thrustPercent;
-        hpSlider.value = au.health;
-
-        float healthCol = health / 100f;
-        hpImg.color = new Color(1 - healthCol, healthCol, healthCol, 0.75f);
+        thrSlider.value = controller.thrustPercent;
+        hpSlider.value = health;
+        float good = health / 100f;
+        hpImg.color = new Color(1 - good, good, good, 0.75f);
     }
 }

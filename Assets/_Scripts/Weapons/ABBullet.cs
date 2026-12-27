@@ -1,78 +1,32 @@
 using UnityEngine;
 
-
+/// <summary>Airburst round: explodes at the moment it is closest to its target.</summary>
 public class ABBullet : Bullet
 {
-    BracketController bc;
-    float distFromLockedOn;
-    GameObject altTarget;
     public float blastRadius;
     public float burstDamageMod;
 
-    private void Start()
-    {
-        bc = BracketController.instance;
-    }
+    Combatant fuseTarget;
+    float lastDistance = float.PositiveInfinity;
 
-    private void FixedUpdate()
+    void FixedUpdate()
     {
-        if (bc.lockedOn != null) {
-            // If we have enemy locked, burst when we're closest to it
-            CheckDistanceToTarget(bc.lockedOn);
-        } else
+        if (fuseTarget == null || !fuseTarget.IsAlive)
         {
-            if (!altTarget)
-            {
-                // No enemy locked, search for one using an overlapsphere
-                DoOverlapSphereSearch();
-            } else
-            {
-                CheckDistanceToTarget(altTarget);
-            }
+            lastDistance = float.PositiveInfinity;
+            // Without a lock, react to whoever comes close
+            fuseTarget = LockedTarget != null && LockedTarget.IsAlive
+                ? LockedTarget
+                : Combatant.FindClosest(transform.position, blastRadius, Owner);
+            if (fuseTarget == null) return;
         }
-    }
 
-    void CheckDistanceToTarget(GameObject target)
-    {
-        float dist = Vector3.Distance(transform.position, target.transform.position);
-        if (dist > distFromLockedOn && distFromLockedOn != 0)
+        float distance = Vector3.Distance(transform.position, fuseTarget.transform.position);
+        if (distance > lastDistance)
         {
-            // Bullet has passed enemy
-            Detonate();
+            AreaDamage.Apply(transform.position, blastRadius, Owner, d => (blastRadius - d) / burstDamageMod);
+            KillBullet(hitCombatant: false);
         }
-        distFromLockedOn = dist;
-    }
-
-    void DoOverlapSphereSearch()
-    {
-        var cols = Physics.OverlapSphere(transform.position, blastRadius);
-        foreach (Collider col in cols)
-        {
-            if (col.CompareTag("Enemy"))
-            {
-                altTarget = col.gameObject;                
-            }
-        }
-    }
-
-    void Detonate()
-    {
-        var cols = Physics.OverlapSphere(transform.position, blastRadius);
-        foreach (Collider col in cols)
-        {
-            if (col.CompareTag("Enemy"))
-            {
-                DoDamage(col.GetComponent<EnemySantaUtils>());
-            }
-        }
-        KillBullet(false);
-    }
-
-    void DoDamage(EnemySantaUtils enemy)
-    {
-        float dist = Vector3.Distance(transform.position, enemy.transform.position);
-        float dmg = Mathf.Max((blastRadius - dist) / burstDamageMod, 0);
-        enemy.GetHit(dmg);
-        print("BURST, DMG: " + dmg + ", DIST: " + dist);
+        lastDistance = distance;
     }
 }

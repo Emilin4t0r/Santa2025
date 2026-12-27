@@ -1,16 +1,15 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 public class Horizon : MonoBehaviour
 {
-    AirplaneController ac;
-    private void Start()
+    Transform aircraft;
+
+    void Start() => aircraft = GetComponentInParent<PlayerAircraft>().transform;
+
+    void LateUpdate()
     {
-        ac = AirplaneController.instance;
-    }
-    private void FixedUpdate()
-    {
-        transform.localEulerAngles = new Vector3(transform.localEulerAngles.x, transform.localEulerAngles.y, -ac.transform.localEulerAngles.z);
+        var angles = transform.localEulerAngles;
+        angles.z = -aircraft.localEulerAngles.z;
+        transform.localEulerAngles = angles;
     }
 }

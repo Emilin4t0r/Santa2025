@@ -6,6 +6,6 @@ public class IntroToMainMenu : MonoBehaviour
     void Start()
     {
         Cursor.visible = false;
-        SceneManager.LoadScene("MainMenu");
+        SceneManager.LoadScene(GameScenes.MainMenu);
     }
 }

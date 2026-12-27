@@ -896,7 +896,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 481857666b5500b48b7e198cd567d5a0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  mixer: {fileID: 24100000, guid: c14fc92f29e927a44bcb5166314a9118, type: 2}
   volValueText: {fileID: 0}
   sensValueText: {fileID: 0}
   volSlider: {fileID: 7684608720501888556}
@@ -2399,19 +2398,7 @@ MonoBehaviour:
   m_Group: {fileID: 1070377840140274882}
   onValueChanged:
     m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 1945649970443064581}
-        m_TargetAssemblyTypeName: SettingsControls, Assembly-CSharp
-        m_MethodName: SetADTypeToRoll
-        m_Mode: 6
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 1
-        m_CallState: 2
+      m_Calls: []
   m_IsOn: 1
 --- !u!1 &7610317790120619366
 GameObject:
@@ -2922,19 +2909,7 @@ MonoBehaviour:
   m_Group: {fileID: 1070377840140274882}
   onValueChanged:
     m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 1945649970443064581}
-        m_TargetAssemblyTypeName: SettingsControls, Assembly-CSharp
-        m_MethodName: SetADTypeToRoll
-        m_Mode: 6
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
+      m_Calls: []
   m_IsOn: 0
 --- !u!1 &9025753311702039612
 GameObject:

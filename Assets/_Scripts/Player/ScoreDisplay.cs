@@ -1,40 +1,17 @@
 using TMPro;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 public class ScoreDisplay : MonoBehaviour
 {
-    
-    static TextMeshProUGUI scoreDisplay;
+    TextMeshProUGUI label;
 
-    private void OnEnable()
+    void Start()
     {
-        SceneManager.activeSceneChanged += OnSceneChanged;
-    }
-    private void OnDisable()
-    {
-        SceneManager.activeSceneChanged -= OnSceneChanged;
+        label = GetComponent<TextMeshProUGUI>();
+        var pilot = GetComponentInParent<Combatant>();
+        pilot.ScoreChanged += Show;
+        Show(pilot.Score);
     }
 
-    void OnSceneChanged(Scene old, Scene now)
-    {
-        if (now.name == "Gameplay")
-        {
-            ScoreCounter.ResetScore(); // Reset score on new run
-            scoreDisplay = GetComponent<TextMeshProUGUI>();
-            UpdateScoreText();
-        }
-    }
-
-    public static void AddScore(float _score)
-    {
-        ScoreCounter.SetScore(ScoreCounter.GetScore() + _score);
-        UpdateScoreText();
-    }
-
-    static void UpdateScoreText()
-    {
-        if (scoreDisplay)
-            scoreDisplay.text = ScoreCounter.GetScore().ToString("0");
-    }
+    void Show(float score) => label.text = score.ToString("0");
 }

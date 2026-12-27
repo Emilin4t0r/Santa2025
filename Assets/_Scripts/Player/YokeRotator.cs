@@ -1,34 +1,27 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 public class YokeRotator : MonoBehaviour
 {
+    const float StickTravel = 75f;
+    const float GripTravel = 17.5f;
+
     public enum YokeType { Left, Right }
     public YokeType yokeType;
     public GameObject yokeRoot, gripRoot;
     public float tiltMultiplier;
     public float xOffset;
 
-    private void Start()
-    {
-        yokeRoot = transform.Find("YokeRoot").gameObject;
-    }
+    PilotInput input;
+
+    // Null on enemies and in the menu, where the yokes stay centred
+    void Start() => input = GetComponentInParent<PilotInput>();
+
     void Update()
     {
-        float tiltAmt = 0;
-        switch (yokeType)
-        {
-            case YokeType.Left:
-                tiltAmt = (-MouseAim.Ycoord + MouseAim.Xcoord) * tiltMultiplier;
-                transform.localEulerAngles = new Vector3(xOffset + tiltAmt / 2, 0, 0);
-                gripRoot.transform.localEulerAngles = new Vector3(0, 0, (Input.GetAxis("Horizontal") * 35) / 2);
-                break;
-            case YokeType.Right:
-                tiltAmt = (-MouseAim.Ycoord + -MouseAim.Xcoord) * tiltMultiplier;
-                transform.localEulerAngles = new Vector3(xOffset + tiltAmt / 2, 0, 0);
-                gripRoot.transform.localEulerAngles = new Vector3(0, 0, (Input.GetAxis("Horizontal") * 35) / 2);
-                break;
-        }
+        var frame = input != null ? input.Current : default;
+        float side = yokeType == YokeType.Left ? 1 : -1;
+        float tilt = (side * frame.Stick.x - frame.Stick.y) * StickTravel * tiltMultiplier;
+        transform.localEulerAngles = new Vector3(xOffset + tilt / 2, 0, 0);
+        gripRoot.transform.localEulerAngles = new Vector3(0, 0, frame.Pedals * GripTravel);
     }
 }

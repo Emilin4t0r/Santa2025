@@ -1,108 +1,91 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.Experimental.GlobalIllumination;
 
 public class Bullet : MonoBehaviour
 {
-    Vector3 lastPos, scndLastPos, thrdLastPos;
-    public string[] enemyTags;
-    GameObject trail;
-    public GameObject bulletHit, altBulletHit;
+    const float TrailDelay = 0.02f;
+    const float HitEffectLifetime = 2f;
+    const float RicochetChance = 0.1f;
+
+    [Tooltip("Effect when hitting anything.")]
+    public GameObject bulletHit;
+    [Tooltip("Optional effect when hitting a combatant.")]
+    public GameObject altBulletHit;
     public float damage = 1;
+    [Tooltip("Random share of the damage that is added or removed. 0.5 = 50% to 150%.")]
+    [Range(0, 1)] public float damageSpread;
+    [Tooltip("Now and then bounces off the ground.")]
     public bool doRandomRicochets;
     public string hitSoundName;
-    private void Awake()
+    [Tooltip("Only play the sound when a combatant is hit.")]
+    public bool soundOnlyOnCombatants;
+    public float hitSoundPitchSpread = 0.5f;
+
+    // The effect is placed a few frames back, so it doesn't end up inside whatever was hit
+    Vector3 lastPos, secondLastPos, thirdLastPos;
+    GameObject trail;
+    bool spent;
+
+    public Combatant Owner { get; private set; }
+    /// <summary>What the shooter had locked when firing. Null if nothing.</summary>
+    protected Combatant LockedTarget { get; private set; }
+
+    void Awake()
     {
         trail = transform.Find("Trail").gameObject;
         if (trail.activeSelf)
         {
             trail.SetActive(false);
-            Invoke("ActivateVisuals", 0.02f);
+            Invoke(nameof(ShowTrail), TrailDelay);
         }
     }
 
-    private void Update()
+    public void Fire(Combatant owner, Vector3 impulse, Combatant lockedTarget = null)
     {
-        thrdLastPos = scndLastPos;
-        scndLastPos = lastPos;
+        Owner = owner;
+        LockedTarget = lockedTarget;
+        lastPos = secondLastPos = thirdLastPos = transform.position;
+        GetComponent<Rigidbody>().AddForce(impulse, ForceMode.Impulse);
+    }
+
+    void Update()
+    {
+        thirdLastPos = secondLastPos;
+        secondLastPos = lastPos;
         lastPos = transform.position;
     }
 
-    private void OnCollisionEnter(Collision collision)
+    void OnCollisionEnter(Collision collision)
     {
-        try
+        if (spent) return;
+
+        var victim = collision.gameObject.GetComponentInParent<Combatant>();
+        if (victim != null && victim != Owner)
         {
-            foreach (var tag in enemyTags)
-            {
-                if (collision.gameObject.CompareTag(tag))
-                {
-                    // collision.gameObject is valid enemy for bullet.
-
-                    if (tag == "Enemy")
-                    {
-                        collision.gameObject.GetComponent<EnemySantaUtils>().GetHit(damage);
-                        KillBullet(useAltHit: true);
-                        return;
-                    }
-                    if (tag == "Player")
-                    {
-                        float randDamage = damage + Random.Range(-damage / 2, damage / 2);
-                        collision.gameObject.GetComponent<AircraftUtils>().TakeDamage(randDamage);
-                        KillBullet(useAltHit: true);
-                        return;
-                    }
-                }
-            }
-
-            if (doRandomRicochets)
-            {
-                // 1/10 chance bullet doesn't get destroyed on hit
-                int random = Random.Range(0, 10); 
-                if (random != 0)
-                {
-                    KillBullet(false);
-                }
-            } else
-            {
-                KillBullet(false);
-            }
+            float amount = damage * Random.Range(1f - damageSpread, 1f + damageSpread);
+            victim.Health.ApplyDamage(new DamageInfo(amount, Owner));
+            KillBullet(hitCombatant: true);
         }
-        catch
+        else if (!doRandomRicochets || Random.value > RicochetChance)
         {
-            return;
+            KillBullet(hitCombatant: false);
         }
     }
 
-    public void KillBullet(bool useAltHit)
+    protected void KillBullet(bool hitCombatant)
     {
-        GameObject hit = null;
-        if (useAltHit && altBulletHit != null)
-        {
-            hit = Instantiate(altBulletHit, thrdLastPos, transform.rotation, null);
-            if (hitSoundName == "20mm_hit")
-                SoundPool.Instance.PlayOneShot(SoundLibrary.GetClip(hitSoundName), hit.transform.position, 0.75f, 1, 0.5f, spatial: true);
-        }
-        else
-        {
-            hit = Instantiate(bulletHit, thrdLastPos, transform.rotation, null);
-            if (hitSoundName != "20mm_hit")
-            {
-                if (hitSoundName == "100mm_hit")
-                    SoundPool.Instance.PlayOneShot(SoundLibrary.GetClip(hitSoundName), hit.transform.position, 0.75f, 1, 0.25f, spatial: true);
-                else
-                    SoundPool.Instance.PlayOneShot(SoundLibrary.GetClip(hitSoundName), hit.transform.position, 0.75f, 1, 0.5f, spatial: true);
-            }
-        }
-        hit.transform.eulerAngles = -transform.forward;
-        float randScale = Random.Range(0.75f, 1.25f);
-        hit.transform.localScale = new Vector3(randScale, randScale, randScale);        
-        Destroy(hit, 2f);
+        if (spent) return;
+        spent = true;
+
+        var effect = hitCombatant && altBulletHit != null ? altBulletHit : bulletHit;
+        var hit = Instantiate(effect, thirdLastPos, Quaternion.Euler(-transform.forward));
+        hit.transform.localScale = Vector3.one * Random.Range(0.75f, 1.25f);
+        Destroy(hit, HitEffectLifetime);
+
+        if (hitCombatant || !soundOnlyOnCombatants)
+            SoundPool.Play(hitSoundName, thirdLastPos, 0.75f, hitSoundPitchSpread, spatial: true);
+
         Destroy(gameObject);
     }
 
-    void ActivateVisuals()
-    {
-        trail.SetActive(true);
-    }
+    void ShowTrail() => trail.SetActive(true);
 }

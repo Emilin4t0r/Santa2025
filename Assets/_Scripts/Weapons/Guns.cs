@@ -1,237 +1,132 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
-public class Guns : MonoBehaviour
+/// <summary>Automatic cannons. All barrels of the group fire together.</summary>
+public class Guns : WeaponSystem
 {
-    AircraftUtils au;
+    const float BulletLifetime = 5f;
+    const float FlashDuration = 0.01f;
+    const float FlashChance = 1f / 3f;
+    const float ShakeInterval = 1f / 60f;
+    const int MaxShotsPerFrame = 4;
+
     public GameObject bulletPrefab;
-    public float shootForce, fireRate, inaccuracy;
+    public float shootForce;
+    [Tooltip("Seconds between shots.")]
+    public float fireRate;
+    public float inaccuracy;
     public float gunAnimSpeed;
-    float nextTimeToFire;
-    public List<Transform> guns;
+    [Tooltip("Magnitude, roughness, fade out time.")]
     public Vector3 camShakeValues;
-
-    GameObject shootLoopSound;
     public Transform shootSoundParent;
-    float timeToClearSounds;
     public float origMzfScale;
-
     public int ammoPerGun;
-    [HideInInspector] public int ammoCount;
-    int fullAmmo;
-    bool inGameScene;
-    public int hudWeaponIndex;
-    HUDWeapons hudWeapons;
-    HUDWeapon hud;
-
+    [Tooltip("Prefix of the _start, _loop and _tail sounds.")]
     public string caliberForAudio;
+    public float shootVolume = 0.8f;
+    [Tooltip("The guns follow the lead point of the locked target up to this many degrees. 0 = fixed guns.")]
+    [SerializeField] float autoAimAngle;
+    [Tooltip("Degrees per second.")]
+    [SerializeField] float autoAimSpeed = 30f;
 
-    private void OnEnable()
-    {
-        SceneManager.activeSceneChanged += OnSceneChanged;
-        if (Input.GetKey(KeyCode.Mouse0))
-            StartBurst();
-    }
-    private void OnDisable()
-    {
-        SceneManager.activeSceneChanged -= OnSceneChanged;
-        StopBurst();
-        ClearShootSounds();
-    }
+    GunBarrel[] barrels = System.Array.Empty<GunBarrel>();
+    AudioSource loopSound;
+    bool firing;
+    float nextShot, nextShake;
 
-    void OnSceneChanged(Scene old, Scene now)
-    {
-        if (now.name == "Gameplay")
-            inGameScene = true;
-        else
-            inGameScene = false;
+    public override bool IsGun => true;
+    /// <summary>Bullets weigh 1 kg, so the impulse is also their speed.</summary>
+    public float MuzzleSpeed => shootForce;
 
-        if (inGameScene)
-        {
-            GetGunsFromChildren();
-            hudWeapons = GameObject.Find("HUDWeapons").GetComponent<HUDWeapons>();
-            hud = hudWeapons.weapons[hudWeaponIndex].GetComponent<HUDWeapon>();
-            hud.SetAmmo(ammoCount);
-            au = AircraftUtils.instance;
-        }
-    }
-
-    void GetGunsFromChildren()
+    public override void Reload()
     {
-        guns = new List<Transform>();
-        Transform[] transforms = GetComponentsInChildren<Transform>();
-        foreach (Transform tr in transforms)
-        {
-            if (tr.CompareTag("Gun"))
-            {
-                guns.Add(tr);
-                ammoCount += ammoPerGun;
-            }
-            fullAmmo = ammoCount;
-        }
+        barrels = GetComponentsInChildren<GunBarrel>();
+        Ammo = barrels.Length * ammoPerGun;
     }
 
     void Update()
     {
-        if (!inGameScene || !au.turnedOn) 
-            return;
+        var input = CanOperate && IsSelected ? Owner.Input.Current : default;
 
-        if (SettingsToggler.gamePaused) return;
+        if (autoAimAngle > 0) Aim();
+        if (input.FirePressed && Ammo == 0) PlayEmptyClick();
+        SetFiring(input.FireHeld && Ammo > 0);
+        if (!firing) return;
 
-        if (ammoCount <= 0)
+        // Several shots per frame if frames are long, so the rate of fire doesn't depend on the frame rate
+        nextShot = Mathf.Max(nextShot, Time.time - fireRate * MaxShotsPerFrame);
+        while (nextShot <= Time.time && Ammo > 0)
         {
-            if (Input.GetKeyDown(KeyCode.Mouse0))
-            {
-                SoundSpawner.SpawnSound(transform.position, transform, SoundLibrary.GetClip("empty_weapon"), 0, 0);
-            }
-            if (shootSoundParent.childCount > 0)
-            {
-                StopBurst();
-                ClearShootSounds();
-                AddAmmo(-ammoCount); // Set ammo to 0
-            }
-            return;
+            Fire();
+            nextShot += fireRate;
         }
-        if (Input.GetKey(KeyCode.Mouse0))
+        if (Time.time >= nextShake)
         {
-            if (Time.time > nextTimeToFire)
-            {
-                Fire();                
-            }
-            EZCameraShake.CameraShaker.Instance.ShakeOnce(camShakeValues.x, camShakeValues.y, 0, camShakeValues.z);
-            timeToClearSounds = Time.time + 0.25f;
-        } else
-        {
-            // Get rid of any residual sound objects
-            if (shootSoundParent.childCount > 0)
-            {
-                if (Time.time > timeToClearSounds)
-                {
-                    ClearShootSounds();
-                }
-            }
+            nextShake = Time.time + ShakeInterval;
+            Owner.ShakeCamera(camShakeValues.x, camShakeValues.y, camShakeValues.z);
         }
-        if (Input.GetKeyDown(KeyCode.Mouse0))
-        {
-            StartBurst();
-        }
-        if (Input.GetKeyUp(KeyCode.Mouse0))
-        {
-            StopBurst();
-        }        
     }
 
-    void ClearShootSounds()
+    void OnDisable() => SetFiring(false);
+
+    protected override void OnDeselected() => SetFiring(false);
+
+    void Aim()
     {
-        foreach (var c in shootSoundParent.GetComponentsInChildren<Transform>())
+        var target = Owner != null && IsSelected ? Owner.LockedTarget : null;
+        foreach (var barrel in barrels)
         {
-            try
+            if (barrel == null) continue;
+            Vector3? direction = null;
+            if (target != null)
             {
-                if (c != shootSoundParent.transform)
-                    Destroy(c.gameObject);
+                // Every gun has its own lead point, so they converge on the target
+                Vector3 muzzle = barrel.Muzzle.position;
+                Ballistics.TryGetIntercept(muzzle, MuzzleSpeed, target.transform.position, target.Velocity, out var lead);
+                direction = lead - muzzle;
             }
-            catch
-            {
-                continue;
-            }
+            barrel.AimAt(direction, autoAimAngle, autoAimSpeed);
         }
     }
 
     void Fire()
     {
-        foreach (var gun in guns)
+        foreach (var barrel in barrels)
         {
-            // Bullet spread calculations
-            Vector3 deviation3D = Random.insideUnitCircle * inaccuracy;
-            Quaternion rot = Quaternion.LookRotation(Vector3.forward + deviation3D);
-            Vector3 fwd = gun.transform.rotation * rot * Vector3.forward;
+            if (Ammo == 0) return;
+            var direction = Ballistics.Spread(barrel.Muzzle, inaccuracy);
+            var bullet = Instantiate(bulletPrefab, barrel.Muzzle.position, barrel.Muzzle.rotation).GetComponent<Bullet>();
+            bullet.Fire(Owner.Combatant, direction * shootForce, Owner.LockedTarget);
+            Destroy(bullet.gameObject, BulletLifetime);
 
-            //Getting muzzle transform (really bad but I'm lazy)
-            Transform muzzle = gun.GetChild(1);
-
-            // Spawn bullet
-            var bullet = Instantiate(bulletPrefab, muzzle.position, muzzle.transform.rotation, null);
-            bullet.GetComponent<Rigidbody>().AddForce(fwd * shootForce, ForceMode.Impulse);
-            Destroy(bullet, 5);            
-
-            // Spawn muzzle flash
-            int doMzf = Random.Range(0, 3);
-            if (doMzf == 0)
-            {                               
-                GameObject mfLight = muzzle.GetChild(0).gameObject;                
-                float flashTime = 0.01f;
-                StartCoroutine(FlashMuzzleLight(mfLight, flashTime));
-            }
-            AddAmmo(-1);
-        }
-
-        nextTimeToFire = Time.time + fireRate;
-    }
-
-    IEnumerator FlashMuzzleLight(GameObject light, float upTime)
-    {
-        light.SetActive(true);
-        GameObject mzf = light.transform.GetChild(0).gameObject;
-        float rand = Random.Range(1f, 3f);        
-        mzf.transform.localScale = new Vector3(origMzfScale, origMzfScale, origMzfScale) * rand;
-        yield return new WaitForSeconds(upTime);
-        mzf.transform.localScale = new Vector3(origMzfScale, origMzfScale, origMzfScale);
-        light.SetActive(false);
-    }
-
-    void StartBurst()
-    {
-        foreach (var gun in guns)
-        {
-            //Gun animation
-            var gAnim = gun.gameObject.GetComponent<Animator>();
-            gAnim.speed = gunAnimSpeed;
-            gAnim.SetBool("Fire", true);
-        }
-        float shootSndVol = 0.75f;
-        switch (caliberForAudio)
-        {
-            case "20mm":
-                shootSndVol = 0.8f;
-                break;
-            case "30mm":
-                shootSndVol = 0.835f;
-                break;
-            case "100mm":
-                shootSndVol = 0.8f;
-                break;
-        }
-        if (SoundLibrary.GetClip(caliberForAudio + "_start") != null)
-            SoundSpawner.SpawnSound(transform.position, shootSoundParent, SoundLibrary.GetClip(caliberForAudio + "_start"), 0, 0.1f, shootSndVol);
-        shootLoopSound = SoundSpawner.SpawnSoundLoop(transform.position, shootSoundParent, SoundLibrary.GetClip(caliberForAudio + "_loop"), 0, false, shootSndVol);
-    }
-    void StopBurst()
-    {
-        foreach (var gun in guns)
-        {
-            //Gun animation
-            var gAnim = gun.gameObject.GetComponent<Animator>();
-            gAnim.speed = 1;
-            gAnim.SetBool("Fire", false);
-        }
-        if (shootLoopSound)
-        {
-            SoundSpawner.EndLoop(shootLoopSound);
-            SoundSpawner.SpawnSound(transform.position, transform, SoundLibrary.GetClip(caliberForAudio + "_tail"), 0, 0);
+            if (Random.value < FlashChance) StartCoroutine(barrel.Flash(origMzfScale, FlashDuration));
+            Ammo--;
         }
     }
 
-    void AddAmmo(int ammoToAdd)
+    void SetFiring(bool value)
     {
-        ammoCount = Mathf.Max(ammoCount + ammoToAdd, 0);
-        hud.SetAmmo(ammoCount);
-    }
+        if (firing == value) return;
+        firing = value;
 
-    public void ReloadGuns()
-    {
-        ammoCount = fullAmmo;
-        hud.SetAmmo(ammoCount);
+        foreach (var barrel in barrels)
+            if (barrel != null) barrel.SetFiring(firing, gunAnimSpeed);
+
+        if (firing)
+        {
+            // Time before the trigger was pulled doesn't count as missed shots
+            nextShot = Mathf.Max(nextShot, Time.time);
+
+            // Not every caliber has a start sound
+            string start = caliberForAudio + "_start";
+            if (SoundLibrary.TryGetClip(start, out _))
+                SoundSpawner.SpawnSound(transform.position, shootSoundParent, start, 0, 0.1f, shootVolume);
+            loopSound = SoundSpawner.SpawnSoundLoop(transform.position, shootSoundParent, caliberForAudio + "_loop", 0, shootVolume);
+        }
+        else
+        {
+            SoundSpawner.EndLoop(ref loopSound);
+            if (gameObject.activeInHierarchy)
+                SoundSpawner.SpawnSound(transform.position, transform, caliberForAudio + "_tail", 0, 0);
+        }
     }
 }

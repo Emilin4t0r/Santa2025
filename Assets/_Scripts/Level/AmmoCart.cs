@@ -7,34 +7,21 @@ public class AmmoCart : MonoBehaviour
     public GameObject gift;
     public GameObject parachute;
 
-    private void Start()
+    void Update() => transform.Translate(Vector3.forward * (moveSpeed * Time.deltaTime));
+
+    void OnTriggerEnter(Collider other)
     {
-        
+        if (other.CompareTag(GameTags.AmmoGiftSpawner)) DropGift();
     }
 
-    void Update()
+    void DropGift()
     {
-        transform.Translate(Vector3.forward * moveSpeed * Time.deltaTime);
-    }
+        // The gift may already have been shot on the cart, or dropped
+        if (gift == null || gift.transform.parent == null) return;
 
-    private void OnTriggerEnter(Collider other)
-    {
-        if (other.CompareTag("AmmoGiftSpawner"))
-        {
-            SpawnGift();
-        }
-    }
-
-    void SpawnGift()
-    {
         gift.transform.parent = null;
         gift.transform.localEulerAngles = new Vector3(270, 0, 0);
-        gift.GetComponent<Gift>().Launch();
-
-        Rigidbody grb = gift.GetComponent<Rigidbody>();
-        grb.isKinematic = false;
-        grb.AddForce(transform.forward * moveSpeed * 100, ForceMode.Impulse);
-        
-        parachute.transform.DOScale(1, 5).SetEase(Ease.InExpo);
+        gift.GetComponent<Gift>().Launch(transform.forward * (moveSpeed * 100));
+        parachute.transform.DOScale(1, 5).SetEase(Ease.InExpo).SetLink(parachute);
     }
 }

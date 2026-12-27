@@ -1,62 +1,40 @@
-using System.Collections;
 using UnityEngine;
 
+/// <summary>Plays a whoosh when this aircraft passes the local player at high speed.</summary>
 public class FlybyDetector : MonoBehaviour
 {
-    public Transform player;
+    const float Cooldown = 5f;
+
     public float flybySpeedThreshold = 100f;
+    [Tooltip("Metres in front of the player where it already counts as passing.")]
     public float soundTriggeringOffset = 0.2f;
     public float flybyTriggerDistance;
 
-    private Vector3 lastPlayerRelativePos;
-    private bool wasInFrontLastFrame;
-    EnemySantaMove sMove;
-    bool soundSpawned;    
+    Combatant self;
+    bool wasInFront;
+    float nextSoundTime;
 
-    private void Awake()
-    {
-        player = GameObject.Find("Aircraft").transform;
-    }
-
-    void Start()
-    {
-        lastPlayerRelativePos = transform.position - player.position;
-        wasInFrontLastFrame = Vector3.Dot(player.forward, lastPlayerRelativePos) > 0;
-        sMove = GetComponent<EnemySantaMove>();
-    }
+    void Awake() => self = GetComponent<Combatant>();
 
     void Update()
     {
-        if (!player)
-            return;
-        if (Vector3.Distance(transform.position, player.position) > flybyTriggerDistance)
-            return;
-        Vector3 relativePos = transform.position - player.position;
-        float dot = Vector3.Dot(player.forward, relativePos);
-        bool isInFrontNow = dot > 0;
+        var player = PlayerAircraft.Local;
+        if (player == null) return;
 
-        // Check for passing from front to back
-        if (wasInFrontLastFrame && dot < soundTriggeringOffset && !soundSpawned)
+        Vector3 relative = transform.position - player.transform.position;
+        if (relative.magnitude > flybyTriggerDistance)
         {
-            // Calculate relative velocity
-            Rigidbody playerRb = player.GetComponent<Rigidbody>();
-            Vector3 relativeVelocity = sMove.currentVelocity - (playerRb ? playerRb.linearVelocity : Vector3.zero);
-            float relativeSpeed = relativeVelocity.magnitude;
-
-            if (relativeSpeed >= flybySpeedThreshold)
-            {
-                SoundSpawner.SpawnSound(transform.position, transform, SoundLibrary.GetClip("jet_flyby_short"), 1, 0.35f, 0.6f);
-                soundSpawned = true;
-                StartCoroutine(SoundReloader());
-            }
+            wasInFront = false;
+            return;
         }
 
-        wasInFrontLastFrame = isInFrontNow;
-    }
-
-    IEnumerator SoundReloader()
-    {        
-        yield return new WaitForSeconds(5);
-        soundSpawned = false;
+        float ahead = Vector3.Dot(player.transform.forward, relative);
+        if (wasInFront && ahead < soundTriggeringOffset && Time.time > nextSoundTime
+            && (self.Velocity - player.Combatant.Velocity).magnitude >= flybySpeedThreshold)
+        {
+            nextSoundTime = Time.time + Cooldown;
+            SoundSpawner.SpawnSound(transform.position, transform, Sfx.JetFlyby, 1, 0.35f, 0.6f);
+        }
+        wasInFront = ahead > 0;
     }
 }

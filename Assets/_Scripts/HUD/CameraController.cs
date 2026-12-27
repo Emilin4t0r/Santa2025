@@ -1,110 +1,88 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
+/// <summary>The pilot's head: free look, zoom, and how speed and hard turns feel.</summary>
 public class CameraController : MonoBehaviour
 {
-    public static CameraController instance;
+    const float MinShakeSpeed = 100f;
+    const float MinShakePitch = 0.75f;
+    const float FlapsHintPitch = 0.95f;
+    const float FlapsHintTime = 2f;
+    const float ShakeInterval = 1f / 60f;
 
-    Vector3 startRotation;
-
-    public static bool freeLooking;
-    public float min = -60f; //lower limit value for camera x-axis
-    public float max = 60f; //upper limit value for camera x-axis
+    [Tooltip("Lower and upper limit of free look, in degrees.")]
+    public float min = -60f, max = 60f;
     public float sensitivity;
+
+    [Header("Field of view")]
+    [SerializeField] float normalFov = 70f;
+    [SerializeField] float zoomedFov = 50f;
+    [Tooltip("Widest change of the field of view due to speed.")]
     public float speedZoomPower = 5;
+    [Tooltip("Speed in m/s at which the field of view is widest.")]
+    [SerializeField] float fullZoomSpeed = 250f;
 
-    float yRot = 0f;
-    float xRot = 0f;
+    PlayerAircraft player;
+    Vector3 startRotation;
+    Vector2 look;
+    float hardPitchTime, nextShake;
+    bool freeLooking;
 
-    float fov;
-    bool zooming;
-
-    public MouseAim mouseAim;
-
-    private void Awake()
+    void Start()
     {
-        instance = this;
-    }
-
-    private void Start()
-    {
+        player = GetComponentInParent<PlayerAircraft>();
         startRotation = transform.localEulerAngles;
-        Cursor.lockState = CursorLockMode.Confined;
-        fov = Camera.main.fieldOfView;
     }
+
     void Update()
     {
-        if (Input.GetKeyDown(KeyCode.Mouse1))
-        {
-            ZoomIn(true);
-        }
-        if (Input.GetKeyUp(KeyCode.Mouse1))
-        {
-            ZoomIn(false);
-        }
-        if (Input.GetKeyDown(KeyCode.C))
-        {
-            ActivateFreeLook(true);
-        }
-        if (Input.GetKeyUp(KeyCode.C))
-        {
-            ActivateFreeLook(false);
-        }
-    }
+        var input = player.Input.Current;
+        if (input.FreeLook != freeLooking) SetFreeLook(input.FreeLook);
 
-    private void FixedUpdate()
-    {
         if (freeLooking)
         {
-            LookRotations();
-        } else
-        {
-            transform.localEulerAngles = startRotation;
-            transform.localEulerAngles += new Vector3(MouseAim.Ycoord * 0.01f, -Input.GetAxis("Horizontal") * 0.2f, -MouseAim.Xcoord * 0.01f);
-        }
-    }
-
-    public void SpeedZoom(float amt)
-    {
-        if (!zooming)
-            Camera.main.fieldOfView = fov + amt * speedZoomPower;
-    }
-
-    void ZoomIn(bool state)
-    {
-        zooming = state;
-
-        fov = zooming ? 50 : 70;
-        Camera.main.fieldOfView = fov;
-    }
-
-    void ActivateFreeLook(bool state)
-    {
-        if (state)
-        {
-            freeLooking = true;
-            mouseAim.fakeCursor.gameObject.SetActive(false);
-            xRot += 5;
+            look.x = Mathf.Clamp(look.x + input.LookDelta.x * sensitivity, min, max);
+            look.y = Mathf.Clamp(look.y + input.LookDelta.y * sensitivity, min, max);
+            transform.localEulerAngles = new Vector3(-look.y, look.x, 0);
         }
         else
         {
-            freeLooking = false;
-            mouseAim.fakeCursor.gameObject.SetActive(true);
-            yRot = 0;
-            xRot = 0;
+            transform.localEulerAngles = startRotation + new Vector3(input.Stick.y * 0.75f, -input.Pedals * 0.2f, -input.Stick.x * 0.75f);
         }
+
+        float speed = player.Body.linearVelocity.magnitude;
+        if (Camera.main != null)
+            Camera.main.fieldOfView = input.Zoom
+                ? zoomedFov
+                : normalFov + (Mathf.Clamp01(speed / fullZoomSpeed) - 0.5f) * speedZoomPower;
+
+        if (player.HasPower && !freeLooking) FeelTurn(speed);
     }
 
-    void LookRotations()
+    void SetFreeLook(bool active)
     {
-        yRot += Input.GetAxis("Mouse X") * sensitivity;
-        xRot += Input.GetAxis("Mouse Y") * sensitivity;
+        freeLooking = active;
+        look = new Vector2(0, active ? 5 : 0);
+        if (MouseAim.Instance != null) MouseAim.Instance.SetVisible(!active);
+    }
 
-        //stop from turning over
-        xRot = Mathf.Clamp(xRot, min, max); 
-        yRot = Mathf.Clamp(yRot, min, max);
+    void FeelTurn(float speed)
+    {
+        float pitch = player.Controller.Pitch;
+        if (speed <= MinShakeSpeed || Mathf.Abs(pitch) <= MinShakePitch)
+        {
+            hardPitchTime = 0;
+            return;
+        }
 
-        transform.localEulerAngles = new Vector3(-xRot, yRot, 0);
+        if (Time.time >= nextShake)
+        {
+            nextShake = Time.time + ShakeInterval;
+            float force = pitch * speed / 100;
+            player.ShakeCamera(force / 15, force * 15, 1f);
+        }
+
+        // Somebody who keeps pulling as hard as possible may not know about flaps
+        hardPitchTime = Mathf.Abs(pitch) > FlapsHintPitch ? hardPitchTime + Time.deltaTime : 0;
+        if (hardPitchTime > FlapsHintTime) TooltipSpawner.Show(Tooltip.Flaps);
     }
 }

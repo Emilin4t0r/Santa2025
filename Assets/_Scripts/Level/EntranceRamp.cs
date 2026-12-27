@@ -1,34 +1,26 @@
-using System.Collections;
 using UnityEngine;
 
 public class EntranceRamp : MonoBehaviour
 {
-    public float timeBeforeGateOpen, gateOpenSpeed;
+    const float OpenAngle = 2.5f;
+
+    public float timeBeforeGateOpen;
+    [Tooltip("Degrees per second. Negative, because the gate opens towards 0.")]
+    public float gateOpenSpeed;
     public Transform gatePivot;
-    bool readyToOpen = false;
 
-    private void Start()
+    float openTime;
+
+    void Start() => openTime = Time.time + timeBeforeGateOpen;
+
+    void Update()
     {
-        StartCoroutine(OpenGateAfter(timeBeforeGateOpen));
+        if (Time.time < openTime) return;
+
+        // Clamped, or one long frame could turn it past 0 and it would never stop
+        var angles = gatePivot.localEulerAngles;
+        angles.z = Mathf.Max(OpenAngle, angles.z + gateOpenSpeed * Time.deltaTime);
+        gatePivot.localEulerAngles = angles;
+        if (angles.z <= OpenAngle) enabled = false;
     }
-
-    private void Update()
-    {
-        if (readyToOpen)
-        {
-            gatePivot.Rotate(new Vector3(0, 0, gateOpenSpeed * Time.deltaTime));
-            if (gatePivot.localEulerAngles.z <= 2.5f)
-            {
-                enabled = false;
-            }
-        }
-    }
-
-    IEnumerator OpenGateAfter(float openDelay)
-    {
-        yield return new WaitForSeconds(openDelay);
-        readyToOpen = true;
-    }
-
-
 }

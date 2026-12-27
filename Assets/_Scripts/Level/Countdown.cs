@@ -1,56 +1,41 @@
-using DG.Tweening;
-using System;
 using System.Collections;
-using System.Collections.Generic;
+using DG.Tweening;
 using UnityEngine;
 
+/// <summary>3-2-1 with explosions at the entrance. MatchController decides when the match really starts.</summary>
 public class Countdown : MonoBehaviour
 {
+    const float VoiceDelay = 0.25f;
+
     public Transform[] numbers;
     public GameObject[] explosions;
     public float startDelay, timeBetweenNumbers;
 
-    void Start()
+    IEnumerator Start()
     {
-        StartCoroutine(DoCountdown());        
-    }
-
-
-    IEnumerator DoCountdown()
-    {
+        var step = new WaitForSeconds(timeBetweenNumbers);
         yield return new WaitForSeconds(startDelay);
-        SoundSpawner.SpawnSound(transform.position, transform, SoundLibrary.GetClip("countdown"), 0, 0);
-        yield return new WaitForSeconds(0.25f); // give time for soundclip's "Three"
-        DisplayNumber(numbers[2]);
-        explosions[0].SetActive(true);
-        Helpers.ExplosionSound(transform.position);
-        yield return new WaitForSeconds(timeBetweenNumbers);
-        DisplayNumber(numbers[1]);
-        explosions[1].SetActive(true);
-        Helpers.ExplosionSound(transform.position);
-        yield return new WaitForSeconds(timeBetweenNumbers);
-        DisplayNumber(numbers[0]);
-        explosions[2].SetActive(true);
-        yield return new WaitForSeconds(timeBetweenNumbers);
-        explosions[3].SetActive(true);
-        foreach (var e in explosions)
+        SoundSpawner.SpawnSound(transform.position, transform, Sfx.Countdown, 0, 0);
+        yield return new WaitForSeconds(VoiceDelay);
+
+        for (int i = numbers.Length - 1; i >= 0; i--)
         {
-            Destroy(e.gameObject, 7);
+            StartCoroutine(ShowNumber(numbers[i]));
+            explosions[numbers.Length - 1 - i].SetActive(true);
+            if (i > 0) Helpers.ExplosionSound(transform.position);
+            yield return step;
         }
+        explosions[^1].SetActive(true);
+        foreach (var explosion in explosions) Destroy(explosion, 7);
     }
 
-    void DisplayNumber(Transform num)
-    {                
-        StartCoroutine(NumberEffects(num));
-    }
-    IEnumerator NumberEffects(Transform num)
+    IEnumerator ShowNumber(Transform number)
     {
-        float halfDuration = timeBetweenNumbers / 2;
-        num.gameObject.SetActive(true);
-        num.localScale = Vector3.zero;
-        num.DOScale(1, 1).SetEase(Ease.OutExpo);
-        num.DOLocalRotate(new Vector3(0, -185, 0), timeBetweenNumbers);
+        number.gameObject.SetActive(true);
+        number.localScale = Vector3.zero;
+        number.DOScale(1, 1).SetEase(Ease.OutExpo).SetLink(number.gameObject);
+        number.DOLocalRotate(new Vector3(0, -185, 0), timeBetweenNumbers).SetLink(number.gameObject);
         yield return new WaitForSeconds(timeBetweenNumbers);
-        num.gameObject.SetActive(false);
+        number.gameObject.SetActive(false);
     }
 }

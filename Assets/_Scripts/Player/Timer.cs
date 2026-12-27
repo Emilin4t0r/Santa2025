@@ -1,80 +1,38 @@
-using System.Collections;
-using System.Collections.Generic;
-using UnityEngine;
 using TMPro;
+using UnityEngine;
 
+/// <summary>Shows the match clock in the cockpit and announces the last minutes.</summary>
 public class Timer : MonoBehaviour
 {
-    public float gameTime = 180f;
-    public static float gameTimer;
     public TextMeshProUGUI text;
 
-    AircraftUtils au;
-    bool fadeStarted;
-
-    bool oneMinuteNotified, twoMinutesNotified;
+    MatchController match;
+    int shownSeconds = -1;
 
     void Start()
     {
-        gameTimer = gameTime;
-        au = AircraftUtils.instance;
-        CountTimer(); // Get initial timer reading
-    }
-    private void FixedUpdate()
-    {
-        if (!au.turnedOn)
-            return;
-
-        CountTimer();        
+        match = MatchController.Instance;
+        if (match != null) match.MinutesLeft += Announce;
     }
 
-    void StartEndFade()
+    void OnDestroy()
     {
-        GameObject.Find("ToBlack").GetComponent<FadeBlack>().DoFade();
+        if (match != null) match.MinutesLeft -= Announce;
     }
 
-    void CountTimer()
+    void Update()
     {
-        gameTimer -= Time.fixedDeltaTime;
-        if (gameTimer < 3 && !fadeStarted)
-        {
-            StartEndFade();
-            fadeStarted = true;
-        }
-        if (gameTimer < 0)
-        {
-            Cursor.lockState = CursorLockMode.None;
-            UnityEngine.SceneManagement.SceneManager.LoadScene("Scoreboard");
-        }
-        int minutes = (int)gameTimer / 60;
-        int seconds = (int)(gameTimer - (minutes * 60));
-        string s_sec = "";
-        string s_min = "";
-        if (seconds < 10)
-        {
-            s_sec = "0" + seconds.ToString();
-        }
-        else
-        {
-            s_sec = seconds.ToString();
-        }
-        s_min = "0" + minutes.ToString();
+        if (match == null) return;
+        int seconds = (int)match.TimeRemaining;
+        if (seconds == shownSeconds) return;
+        shownSeconds = seconds;
+        text.text = $"{seconds / 60:00}:{seconds % 60:00}";
+    }
 
-        text.text = s_min + ":" + s_sec;
-
-        if (!twoMinutesNotified && gameTimer < 120)
-        {
-            Notifications.instance.ShowNotification("- 2 minutes remaining -");
-            SoundSpawner.SpawnSound(transform.position, null, SoundLibrary.GetClip("2min_remaining"), 0, 0);
-            MinsRemainingMap.instance.ShowTwoMins();
-            twoMinutesNotified = true;
-        }
-        if (!oneMinuteNotified && gameTimer < 60)
-        {
-            Notifications.instance.ShowNotification("- 1 minute remaining -");
-            SoundSpawner.SpawnSound(transform.position, null, SoundLibrary.GetClip("1min_remaining"), 0, 0);
-            MinsRemainingMap.instance.ShowOneMin();
-            oneMinuteNotified = true;
-        }
+    void Announce(int minutes)
+    {
+        Notifications.Show(minutes == 1 ? "- 1 minute remaining -" : $"- {minutes} minutes remaining -");
+        SoundSpawner.SpawnSound(transform.position, null, minutes == 1 ? Sfx.OneMinute : Sfx.TwoMinutes, 0, 0);
+        if (MinsRemainingMap.Instance != null) MinsRemainingMap.Instance.Show(minutes);
     }
 }

@@ -1,36 +1,25 @@
 using UnityEngine;
 
+/// <summary>Carts start far outside and fly over the middle, from any direction around the arena.</summary>
 public class AmmoCartSpawner : MonoBehaviour
 {
+    const float CartLifetime = 30f;
+
     public GameObject ammoCartPrefab;
-
     public float spawnInterval;
-    float timeToSpawnNextCart;
 
-    private void Start()
+    float nextSpawnTime;
+
+    void Start() => nextSpawnTime = Time.time + spawnInterval;
+
+    void Update()
     {
-        timeToSpawnNextCart = Time.time + spawnInterval;
-    }
+        if (Time.time < nextSpawnTime) return;
+        nextSpawnTime = Time.time + spawnInterval;
 
-    private void Update()
-    {
-        if (Time.time > timeToSpawnNextCart)
-        {
-            SpawnCart();
-            timeToSpawnNextCart = Time.time + spawnInterval;
-        }
-    }
-
-    void SpawnCart()
-    {        
-        Quaternion q = transform.rotation;
-        Quaternion r = Random.rotation;
-        Quaternion randomYRot = new Quaternion(q.x, r.y, q.z, q.w);
-        var cart = Instantiate(ammoCartPrefab, transform.position, randomYRot, transform);
-        SoundSpawner.SpawnSound(transform.position, transform, SoundLibrary.GetClip("gift_announce"));
-        Destroy(cart.gameObject, 30);
-
-        var tts = TooltipSpawner.instance;
-        tts.ShowTooltip(tts.tt_gift);
+        var rotation = transform.rotation * Quaternion.Euler(0, Random.Range(0f, 360f), 0);
+        Destroy(Instantiate(ammoCartPrefab, transform.position, rotation, transform), CartLifetime);
+        SoundSpawner.SpawnSound(transform.position, transform, Sfx.GiftAnnounce);
+        TooltipSpawner.Show(Tooltip.Gift);
     }
 }

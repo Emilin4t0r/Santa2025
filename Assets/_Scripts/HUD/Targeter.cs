@@ -1,59 +1,44 @@
 using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
+/// <summary>Image in the middle of the HUD. Flashes while acquiring, steady while locked.</summary>
 public class Targeter : MonoBehaviour
 {
-    public static Targeter instance;
-    Image img;
-    float flashSpeed = 0.25f;
-    bool flashing;
-    private void Awake()
+    Image image;
+    Coroutine flashing;
+
+    void Awake()
     {
-        instance = this;
+        image = GetComponent<Image>();
+        image.enabled = false;
     }
 
-    private void Start()
+    // Coroutines die with the object, for example when the HUD mode changes
+    void OnDisable() => flashing = null;
+
+    public void Show(bool visible)
     {
-        img = GetComponent<Image>();
-        img.enabled = false;
+        if (flashing != null) StopCoroutine(flashing);
+        flashing = null;
+        if (image != null) image.enabled = visible;
     }
 
-    public void StartFlash(float duration, float frequency)
+    public void Flash(float duration, float interval)
     {
-        flashSpeed = frequency;
-        if (flashing)
-            return;
-        StartCoroutine(Flasher(duration));        
+        Show(false);
+        if (isActiveAndEnabled) flashing = StartCoroutine(FlashRoutine(duration, interval));
     }
-    IEnumerator Flasher(float duration)
+
+    IEnumerator FlashRoutine(float duration, float interval)
     {
-        flashing = true;
-        float timeToStopFlashing = Time.time + duration;
-        float flashTimer = 0;
-        while (Time.time < timeToStopFlashing)
+        var pause = new WaitForSeconds(interval);
+        for (float end = Time.time + duration; Time.time < end;)
         {
-            flashTimer += Time.deltaTime;
-            if (flashTimer > flashSpeed)
-            {
-                img.enabled = !img.enabled;
-                flashTimer = 0;
-            }
-            yield return null;
+            yield return pause;
+            image.enabled = !image.enabled;
         }
-        if (Time.time > timeToStopFlashing)
-            flashing = false;
-        img.enabled = false;
-    }
-
-    public bool ImgEnabled()
-    {
-        return img.enabled;
-    }
-
-    public void EnableImg(bool state)
-    {
-        img.enabled = state;
+        image.enabled = false;
+        flashing = null;
     }
 }

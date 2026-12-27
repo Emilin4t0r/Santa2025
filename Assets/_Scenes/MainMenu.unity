@@ -787,6 +787,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3b724a0925699654bb7e14fb6462cf48, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  hardpoint: {fileID: 1033908988}
+  camCloseupPos: {x: -5, y: -3.17, z: 4.35}
+  camCloseupRot: {x: 354.16248, y: 31.338797, z: 0}
 --- !u!114 &80697205
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3257,6 +3260,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3b724a0925699654bb7e14fb6462cf48, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  hardpoint: {fileID: 58231082}
+  camCloseupPos: {x: -2.49, y: -3.17, z: 4.35}
+  camCloseupRot: {x: 354.16248, y: 357.54483, z: 0}
 --- !u!114 &183585536
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3878,11 +3884,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d075be2fe48234149b5a55228ebcbf6a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  label: {fileID: 205975078}
-  weaponInfo: {fileID: 1161939285}
-  camCloseupPos: {x: -6.384, y: -1.687, z: 5.273}
-  camCloseupRot: {x: 359.62103, y: 46.437546, z: 0.0057378844}
-  hardpoint: {fileID: 859678909}
 --- !u!114 &237730819
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4607,6 +4608,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cbecc0ad56e8f0d499e1fe1c49a3e02b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  baseMenu: {fileID: 1936219416}
+  loadoutMenu: {fileID: 1584592588}
+  turntable: {fileID: 617296622}
   title: {fileID: 1783229777}
   introBlackScreen: {fileID: 769784134}
   settingsMenu: {fileID: 1437870947}
@@ -5016,11 +5020,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d075be2fe48234149b5a55228ebcbf6a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  label: {fileID: 910990671}
-  weaponInfo: {fileID: 1161939285}
-  camCloseupPos: {x: 1.93, y: -2.84, z: 7.6}
-  camCloseupRot: {x: 0, y: 350.96506, z: 0}
-  hardpoint: {fileID: 1136293836}
 --- !u!114 &340356330
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6379,11 +6378,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d075be2fe48234149b5a55228ebcbf6a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  label: {fileID: 304873593}
-  weaponInfo: {fileID: 1161939285}
-  camCloseupPos: {x: -5, y: -3.17, z: 4.35}
-  camCloseupRot: {x: 354.16248, y: 31.338797, z: 0.000000643668}
-  hardpoint: {fileID: 1033908988}
 --- !u!114 &488301427
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6877,6 +6871,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3b724a0925699654bb7e14fb6462cf48, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  hardpoint: {fileID: 2142354087}
+  camCloseupPos: {x: -7.76, y: -2.84, z: 7.53}
+  camCloseupRot: {x: 0, y: 3.1557117, z: 0}
 --- !u!114 &506319615
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -8064,18 +8061,6 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
-      - m_Target: {fileID: 2119161079}
-        m_TargetAssemblyTypeName: MusicController, Assembly-CSharp
-        m_MethodName: FadeToLowPass
-        m_Mode: 2
-        m_Arguments:
-          m_ObjectArgument: {fileID: 336519028}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.AudioLowPassFilter, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
       - m_Target: {fileID: 617296622}
         m_TargetAssemblyTypeName: MenuTurntable, Assembly-CSharp
         m_MethodName: TogglePosition
@@ -9242,7 +9227,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   skipIntro: 0
   insertCoinText: {fileID: 323337765}
-  mc: {fileID: 1930846891}
   music: {fileID: 1930846892}
   movieImg: {fileID: 391861649}
   canvas: {fileID: 1475733417}
@@ -9979,6 +9963,17 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 8618231586629206050, guid: 083696edc0fcb9844841113afde5bd75, type: 3}
   m_PrefabInstance: {fileID: 858945525}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &858945527 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 3615470283574044689, guid: 083696edc0fcb9844841113afde5bd75, type: 3}
+  m_PrefabInstance: {fileID: 858945525}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ae6e72d1c20829b4cbaeb31ba07ee9a3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!114 &859678909 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 865006402772521110, guid: 083696edc0fcb9844841113afde5bd75, type: 3}
@@ -11022,6 +11017,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3b724a0925699654bb7e14fb6462cf48, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  hardpoint: {fileID: 1023467089}
+  camCloseupPos: {x: -0.72, y: -1.46, z: 5.37}
+  camCloseupRot: {x: 2.3554878, y: 345.7481, z: 1.844698}
 --- !u!114 &906199984
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -11618,6 +11616,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3b724a0925699654bb7e14fb6462cf48, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  hardpoint: {fileID: 354640392}
+  camCloseupPos: {x: -5.68, y: -1.87, z: 6.48}
+  camCloseupRot: {x: 0.68472534, y: 52.59818, z: 1.2634048}
 --- !u!114 &973845753
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -12090,11 +12091,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d075be2fe48234149b5a55228ebcbf6a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  label: {fileID: 1515201050}
-  weaponInfo: {fileID: 1161939285}
-  camCloseupPos: {x: -0.72, y: -1.46, z: 5.37}
-  camCloseupRot: {x: 2.3554878, y: 345.7481, z: 1.844698}
-  hardpoint: {fileID: 1023467089}
 --- !u!114 &1014179365
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -13746,49 +13742,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 318da8aa40a68d347912a60d36aa8536, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  weaponInfos:
-  - name: EMPTY
-    sprite: {fileID: 21300000, guid: 2cee4f0e4211bf544a617e43d6fcd6ed, type: 3}
-    description: '[NO WEAPON]'
-  - name: HACKAPEL
-    sprite: {fileID: 21300000, guid: f5ca8fdf9bb786947be79ae7ff97f5b0, type: 3}
-    description: 'Type:\t\t\t30mm Cannon\nAccuracy:\t\tHigh\nRate of Fire:\t\t600
-      RPM\nProjectile type:\tHigh-Explosive\nMagazine size: \t100 Rounds'
-  - name: LANDSKNECHT
-    sprite: {fileID: 21300000, guid: f6997207f3cee114684ba052c7f57440, type: 3}
-    description: 'Type:\t\t\t20mm Quad-barrel Cannon\nAccuracy:\t\tLow\nRate of Fire:\t\t4,000
-      RPM\nProjectile type:\tArmor Piercing\nMagazine size: \t500 Rounds'
-  - name: PIKE
-    sprite: {fileID: 21300000, guid: 1a148e699353ed04dbf87f6a9d23adb0, type: 3}
-    description: 'Type:\t\t\tLight Air-to-Air Missile\nRange:\t\tMedium\nManeuverability:
-      \tGood\nSeeker:\t\tIR\nAmount:\t\t1 Missile'
-  - name: PIKE X2
-    sprite: {fileID: 21300000, guid: 61a015d0da503f243a0ecff83f462ecd, type: 3}
-    description: 'Type:\t\t\tLight Air-to-Air Missile\nRange:\t\tMedium\nManeuverability:
-      \tGood\nSeeker:\t\tIR\nAmount:\t\t2 Missiles'
-  - name: "HURAC\xC1N-S"
-    sprite: {fileID: 21300000, guid: a0cd9213f052ceb4aa70d3f3d678bee8, type: 3}
-    description: 'Type:\t\t\tSwarm missiles\nRange:\t\tShort\nManeuverability: \tExcellent\nSeeker:\t\tIndependent\nAmount:\t\t9
-      Missiles'
-  - name: "HURAC\xC1N-L"
-    sprite: {fileID: 21300000, guid: 01a2bd632e9c3f64fa28d28124f85094, type: 3}
-    description: 'Type:\t\t\tSwarm missiles\nRange:\t\tShort\nManeuverability: \tExcellent\nSeeker:\t\tIndependent\nAmount:\t\t19
-      Missiles'
-  - name: ARQUEBUS
-    sprite: {fileID: 21300000, guid: 8a57fd9262875b94fa090e3b1066e3cd, type: 3}
-    description: 'Type:\t\t\t100mm Cannon\nAccuracy:\t\tModerate\nRate of Fire:\t\t300
-      RPM\nProjectile type:\tAirburst\nMagazine size: \t50 Rounds'
-  - name: LONGBOW
-    sprite: {fileID: 21300000, guid: 030c29b61bab70d47adcb431eaebe0db, type: 3}
-    description: 'Type:\t\t\tHeavy Air-to-Air Missile\nRange:\t\tVery Long\nManeuverability:
-      \tSlow\nSeeker:\t\tRadar\nAmount:\t\t1 Missile'
-  - name: FLARES
-    sprite: {fileID: 21300000, guid: 68fbf1f72bd2146428d19626338fa4f6, type: 3}
-    description: Type:\t\t\tCountermeasures\nAmount:\t\t6 Flares\n\nFires off 2 flares
-      at a time. Prevents enemy IR- and radar lock when deployed
   titleText: {fileID: 1230472242}
   infoText: {fileID: 286137226}
   infoImage: {fileID: 874454654}
+  emptyTitle: EMPTY
+  emptyDescription: '[NO WEAPON]'
+  emptySprite: {fileID: 21300000, guid: 2cee4f0e4211bf544a617e43d6fcd6ed, type: 3}
 --- !u!114 &1161939286
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -14090,6 +14049,7 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+  menu: {fileID: 314801595}
 --- !u!1 &1230472240
 GameObject:
   m_ObjectHideFlags: 0
@@ -14776,11 +14736,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d075be2fe48234149b5a55228ebcbf6a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  label: {fileID: 1980499829}
-  weaponInfo: {fileID: 1161939285}
-  camCloseupPos: {x: -5.68, y: -1.87, z: 6.48}
-  camCloseupRot: {x: 0.68472534, y: 52.59818, z: 1.2634048}
-  hardpoint: {fileID: 354640392}
 --- !u!114 &1335346663
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -17732,6 +17687,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3b724a0925699654bb7e14fb6462cf48, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  hardpoint: {fileID: 2075601046}
+  camCloseupPos: {x: -2.26, y: -1.84, z: 6.21}
+  camCloseupRot: {x: 1.4369987, y: 351.05002, z: 0}
 --- !u!114 &1455495775
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -19327,6 +19285,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1584592587}
+  - component: {fileID: 1584592588}
   m_Layer: 0
   m_Name: WeaponSelect
   m_TagString: Untagged
@@ -19354,6 +19313,21 @@ Transform:
   - {fileID: 753666856}
   m_Father: {fileID: 56214052}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1584592588
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1584592586}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b6537bd40e4002448af87ea3398bf6e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  rig: {fileID: 858945527}
+  weaponInfo: {fileID: 1161939285}
+  turntable: {fileID: 617296621}
 --- !u!1 &1585510478
 GameObject:
   m_ObjectHideFlags: 0
@@ -21798,11 +21772,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d075be2fe48234149b5a55228ebcbf6a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  label: {fileID: 1596472046}
-  weaponInfo: {fileID: 1161939285}
-  camCloseupPos: {x: -2.49, y: -3.17, z: 4.35}
-  camCloseupRot: {x: 354.16248, y: 357.54483, z: 0.000000214556}
-  hardpoint: {fileID: 58231082}
 --- !u!114 &1707364860
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -22407,6 +22376,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3b724a0925699654bb7e14fb6462cf48, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  hardpoint: {fileID: 859678909}
+  camCloseupPos: {x: -6.384, y: -1.687, z: 5.273}
+  camCloseupRot: {x: 359.62103, y: 46.437546, z: 0.0057378844}
 --- !u!114 &1749830698
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -22663,11 +22635,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d075be2fe48234149b5a55228ebcbf6a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  label: {fileID: 494230394}
-  weaponInfo: {fileID: 1161939285}
-  camCloseupPos: {x: -7.76, y: -2.84, z: 7.53}
-  camCloseupRot: {x: 0, y: 3.1557117, z: 0}
-  hardpoint: {fileID: 2142354087}
 --- !u!114 &1755635074
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -23011,11 +22978,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d075be2fe48234149b5a55228ebcbf6a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  label: {fileID: 1957969641}
-  weaponInfo: {fileID: 1161939285}
-  camCloseupPos: {x: -2.26, y: -1.84, z: 6.21}
-  camCloseupRot: {x: 1.4369987, y: 351.05002, z: 0}
-  hardpoint: {fileID: 2075601046}
 --- !u!114 &1777830734
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -24721,7 +24683,6 @@ GameObject:
   m_Component:
   - component: {fileID: 1930846890}
   - component: {fileID: 1930846892}
-  - component: {fileID: 1930846891}
   m_Layer: 0
   m_Name: Music
   m_TagString: Untagged
@@ -24744,22 +24705,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1475733421}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1930846891
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1930846889}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a1dd3af59efc61e459fd5838355894d0, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  musicEntrance: {fileID: 0}
-  musicLoop: {fileID: 0}
-  mainMenu: 0
-  mmc: {fileID: 0}
 --- !u!82 &1930846892
 AudioSource:
   m_ObjectHideFlags: 0
@@ -25356,6 +25301,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3b724a0925699654bb7e14fb6462cf48, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  hardpoint: {fileID: 1136293836}
+  camCloseupPos: {x: 1.93, y: -2.84, z: 7.6}
+  camCloseupRot: {x: 0, y: 350.96506, z: 0}
 --- !u!114 &1976343781
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -26718,7 +26666,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   musicEntrance: {fileID: 2025380695}
   musicLoop: {fileID: 336519026}
-  mainMenu: 1
   mmc: {fileID: 314801595}
 --- !u!4 &2119161080
 Transform:

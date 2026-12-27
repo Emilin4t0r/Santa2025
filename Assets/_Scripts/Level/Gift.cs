@@ -1,18 +1,16 @@
 using DG.Tweening;
-using Unity.Burst.CompilerServices;
 using UnityEngine;
 
+/// <summary>Rearms all weapons of whoever flies into it or shoots it.</summary>
 public class Gift : MonoBehaviour
 {
-    [SerializeField] float horizontalDamp = 0.9999f; // lower = stronger slowdown
-    [SerializeField] float verticalDamp = 0.99f; // lower = stronger slowdown
+    [Tooltip("Share of the speed that is left after each physics step. Lower = stronger slowdown.")]
+    [SerializeField] float horizontalDamp = 0.9999f;
+    public GameObject collectParticle;
 
     Rigidbody rb;
     GameObject parachute;
-
-    bool touchedGround;
-
-    public GameObject collectParticle;
+    bool touchedGround, collected;
 
     void Awake()
     {
@@ -22,92 +20,49 @@ public class Gift : MonoBehaviour
 
     void Update()
     {
-        if (touchedGround) return;
-
-        transform.localEulerAngles = rb.linearVelocity;
+        // Swings a little under the parachute, depending on its speed
+        if (!touchedGround) transform.localEulerAngles = rb.linearVelocity;
     }
 
     void FixedUpdate()
     {
-        if (touchedGround || rb.isKinematic) return;
-        
-        Vector3 v = rb.linearVelocity;
-
-        // Damp horizontal, 
-        Vector3 horizontal = new Vector3(v.x, v.y, v.z);
-        horizontal *= horizontalDamp;
-
-        // Then damp vertical
-        Vector3 vertical = new Vector3(v.x, v.y, v.z);
-        vertical *= verticalDamp;
-
-        rb.linearVelocity = new Vector3(horizontal.x, horizontal.y, horizontal.z);
+        if (!touchedGround && !rb.isKinematic) rb.linearVelocity *= horizontalDamp;
     }
 
-    public void Launch()
+    public void Launch(Vector3 impulse)
     {
-        DOTween.To(() => horizontalDamp, x => horizontalDamp = x, 0.99f, 10f).SetEase(Ease.InExpo);
+        rb.isKinematic = false;
+        rb.AddForce(impulse, ForceMode.Impulse);
+        // The parachute opens slowly
+        DOTween.To(() => horizontalDamp, x => horizontalDamp = x, 0.99f, 10f).SetEase(Ease.InExpo).SetLink(gameObject);
     }
 
-    private void OnCollisionEnter(Collision collision)
+    void OnCollisionEnter(Collision collision)
     {
-        if (collision.gameObject.CompareTag("Ground"))
+        if (!collision.gameObject.CompareTag(GameTags.Ground)) return;
+        touchedGround = true;
+        Destroy(parachute);
+    }
+
+    void OnTriggerEnter(Collider other)
+    {
+        if (collected) return;
+
+        // Only the collider on the root of the aircraft counts. The radar cone is a collider too.
+        // Bullets count for whoever fired them. Enemies have nothing to rearm.
+        if (!other.TryGetComponent(out PlayerAircraft player)
+            && other.TryGetComponent(out Bullet bullet) && bullet.Owner != null)
+            player = bullet.Owner.GetComponent<PlayerAircraft>();
+        if (player == null) return;
+
+        collected = true;
+        player.Weapons.RearmAll();
+        if (player.IsLocal)
         {
-            Destroy(parachute);
-            horizontalDamp = 0f;
-            touchedGround = true;
-        }        
-    }
-
-    private void OnTriggerEnter(Collider other)
-    {
-        if (other.CompareTag("Player") || other.CompareTag("Bullet"))
-        {
-            GrantRearm();            
-            GameObject collect = Instantiate(collectParticle, transform.position, transform.rotation, null);
-            Destroy(collect, 3f);
-            Destroy(gameObject);
+            Notifications.Show("- All weapons rearmed! -");
+            SoundSpawner.SpawnSound(transform.position, null, Sfx.GiftPickup, 0, 0);
         }
-    }
-
-    void GrantRearm()
-    {
-        Hardpoint.WeaponType wpn = 0;
-        Transform wpnsDupe = GameObject.Find("WeaponsDupe").transform;
-        string activeWpn = wpnsDupe.GetComponent<WeaponsSelector>().currentWeaponName;        
-        print("dupe: " + wpnsDupe.name + " active weapon: " + activeWpn);
-        switch (activeWpn)
-        {
-            // Guns
-            case "20MM":
-                wpnsDupe.Find("ChainGuns").GetComponent<Guns>().ReloadGuns();
-                Notifications.instance.ShowNotification("- 20mm guns rearmed! -");
-                break;
-            case "30MM":
-                wpnsDupe.Find("SingleGuns").GetComponent<Guns>().ReloadGuns();
-                Notifications.instance.ShowNotification("- 30mm guns rearmed! -");
-                break;
-            case "100MM":
-                wpnsDupe.Find("AirBurst").GetComponent<Guns>().ReloadGuns();
-                Notifications.instance.ShowNotification("- 100mm guns rearmed! -");
-                break;
-            // Missiles
-            case "IR":
-                wpn = Hardpoint.WeaponType.Pike_Double;
-                WeaponsParent.instance.ReplaceWeaponGameobject(wpn);
-                Notifications.instance.ShowNotification("- IR missiles rearmed! -");
-                break;
-            case "RADAR":
-                wpn = Hardpoint.WeaponType.Longbow;
-                WeaponsParent.instance.ReplaceWeaponGameobject(wpn);
-                Notifications.instance.ShowNotification("- Radar missiles rearmed! -");
-                break;
-            case "SWARM":
-                wpn = Hardpoint.WeaponType.Huracán_Pod;
-                WeaponsParent.instance.ReplaceWeaponGameobject(wpn);
-                Notifications.instance.ShowNotification("- Swarm missiles rearmed! -");
-                break;
-        }
-        SoundSpawner.SpawnSound(transform.position, null, SoundLibrary.GetClip("pickup_gift"), 0, 0);
+        Destroy(Instantiate(collectParticle, transform.position, transform.rotation), 3f);
+        Destroy(gameObject);
     }
 }

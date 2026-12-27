@@ -1,80 +1,57 @@
-using DG.Tweening;
 using System.Collections;
+using DG.Tweening;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
+/// <summary>Arcade attract screen in front of the main menu. Enter starts the menu.</summary>
 public class InsertCoin : MonoBehaviour
 {
-    public static InsertCoin Instance;
+    const float FadeTime = 3f;
 
+    [Tooltip("For testing: go straight to the menu.")]
     public bool skipIntro;
-
     public GameObject insertCoinText;
-    public MusicController mc;
     public AudioSource music;
     public RawImage movieImg;
     public GameObject canvas;
     public GameObject menuMusicController;
-
     public float flashInterval = 0.5f;
+
     float nextTimeToFlash;
-    bool faded;
+    bool leaving;
 
-    private void Awake()
+    void Start()
     {
-        Instance = this;
+        if (skipIntro) GameSession.SkipIntro = true;
+        if (!GameSession.SkipIntro) return;
+        menuMusicController.SetActive(true);
+        canvas.SetActive(false);
     }
 
-    private void Start()
+    void Update()
     {
-        if (skipIntro || IntroSkipper.skipIntro)
-        {
-            music.Stop();
-            movieImg.enabled = false;
-            insertCoinText.SetActive(false);
-            faded = true;
-            canvas.SetActive(false);
-            menuMusicController.SetActive(true);
-        }
-    }
+        if (leaving) return;
 
-    private void Update()
-    {
         if (Input.GetKeyUp(KeyCode.KeypadEnter) || Input.GetKeyUp(KeyCode.Return))
         {
             StartCoroutine(FadeToMainMenu());
         }
-
-        if (faded)
-            return;
-        if (Time.time > nextTimeToFlash)
+        else if (Time.time > nextTimeToFlash)
         {
             nextTimeToFlash = Time.time + flashInterval;
-            ToggleInsertCoinText();
+            insertCoinText.SetActive(!insertCoinText.activeSelf);
         }
     }
 
-    void ToggleInsertCoinText()
-    {
-        if (insertCoinText.activeSelf)
-            insertCoinText.SetActive(false);
-        else 
-            insertCoinText.SetActive(true);
-    }
-
     IEnumerator FadeToMainMenu()
-    {        
-        float fadeTime = 3;        
-
-        mc.FadeMusicOut(music, fadeTime);
-        movieImg.DOColor(new Color(0, 0, 0, 0), fadeTime).SetEase(Ease.Linear);
+    {
+        leaving = true;
         insertCoinText.SetActive(false);
-        menuMusicController.SetActive(true);        
-
-        yield return new WaitForSeconds(fadeTime + 0.05f);
-        faded = true;
-        SoundSpawner.SpawnSound(transform.position, menuMusicController.transform, SoundLibrary.GetClip("coin_insert"), 0, 0);
+        menuMusicController.SetActive(true);
+        StartCoroutine(music.FadeOutAndStop(FadeTime));
+        movieImg.DOColor(new Color(0, 0, 0, 0), FadeTime).SetEase(Ease.Linear).SetLink(movieImg.gameObject);
+        yield return new WaitForSeconds(FadeTime + 0.05f);
+        SoundSpawner.SpawnSound(transform.position, menuMusicController.transform, Sfx.CoinInsert, 0, 0);
         canvas.SetActive(false);
     }
 }

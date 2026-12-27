@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 471c1b6b295799146960b95e627211f5, type: 3}
+  m_Name: WeaponCatalog
+  m_EditorClassIdentifier: 
+  weapons:
+  - {fileID: 11400000, guid: 90bc8a5d73273744e8721dd5558bc28e, type: 2}
+  - {fileID: 11400000, guid: b2b6ac0fadd0a5348924ec7e122fade2, type: 2}
+  - {fileID: 11400000, guid: 4c8d1dce112481e4094559d307c037e6, type: 2}
+  - {fileID: 11400000, guid: 13923bada8510e1418878c60e9739b20, type: 2}
+  - {fileID: 11400000, guid: 21a5b10fdc9ca2443b1e53329d89192d, type: 2}
+  - {fileID: 11400000, guid: c0cb8b44b0ea3434f84bfaa543234d6e, type: 2}
+  - {fileID: 11400000, guid: 7f9f80c8b5fa28c45ab5b2aee981b215, type: 2}
+  - {fileID: 11400000, guid: a9c4f017aa2d1154885b0bedcdd5bf54, type: 2}

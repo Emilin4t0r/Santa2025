@@ -2,66 +2,43 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
+/// <summary>One weapon in the list on the HUD.</summary>
 public class HUDWeapon : MonoBehaviour
 {
+    [SerializeField] WeaponGroup group;
+    [Tooltip("Shown as the active weapon.")]
     public string id;
-    GameObject bracket;
     public TextMeshProUGUI ammoText, hotkeyText;
     public Image wpnImg, bracketImg;
-
     public Color selectedColor, txtSelectedColor;
     public Color deselectedColor, txtDeselectedColor;
-    public bool outOfAmmo;
 
-    private void Awake()
+    GameObject bracket;
+    bool selected, empty;
+
+    public WeaponGroup Group => group;
+
+    public void SetSelected(bool value)
     {
-        bracket = transform.Find("SelectedImg").gameObject;
-        Deselect();
+        selected = value;
+        Refresh();
     }
 
-    public void Deselect()
-    {
-        bracket.SetActive(false);
-        DimColors(true);
-    }
-    public void Select()
-    {
-        bracket.SetActive(true);
-        if (!outOfAmmo)
-            DimColors(false);
-    }
-    public void DimColors(bool yes)
-    {
-        if (yes)
-        {
-            ammoText.color = txtDeselectedColor;
-            wpnImg.color = deselectedColor;
-            
-        }
-        else
-        {
-            ammoText.color = txtSelectedColor;
-            wpnImg.color = selectedColor;
-        }
-    }
     public void SetAmmo(int ammo)
     {
         ammoText.text = ammo.ToString();
-        if (ammo <= 0)
-        {
-            DimColors(true);
-            outOfAmmo = true;
-        } else
-        {
-            if (outOfAmmo)
-            {
-                outOfAmmo = false;
-                DimColors(false);
-            }
-        }
+        empty = ammo <= 0;
+        Refresh();
     }
-    public void SetHotkey(int hotkey)
+
+    public void SetHotkey(int hotkey) => hotkeyText.text = hotkey.ToString();
+
+    void Refresh()
     {
-        hotkeyText.text = hotkey.ToString();
+        if (bracket == null) bracket = transform.Find("SelectedImg").gameObject;
+        bracket.SetActive(selected);
+        bool bright = selected && !empty;
+        ammoText.color = bright ? txtSelectedColor : txtDeselectedColor;
+        wpnImg.color = bright ? selectedColor : deselectedColor;
     }
 }

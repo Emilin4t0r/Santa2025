@@ -2473,6 +2473,7 @@ MonoBehaviour:
   display: {fileID: 3587500007106110680}
   maxEntries: 10
   scoreControls: {fileID: 299599742}
+  exit: {fileID: 1233706519}
 --- !u!222 &3587500007432317321
 CanvasRenderer:
   m_ObjectHideFlags: 0

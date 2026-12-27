@@ -1,78 +1,32 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
+/// <summary>Estimates where shots hit the ground.</summary>
 public class GunToGroundReticle : MonoBehaviour
 {
-    public Transform gunTransform;
-    float bulletSpeed = 1f; // Speed of the bullet
-    public LayerMask groundLayerMask; // Layer mask for the ground
-    RectTransform canvasRect;
-    public RectTransform reticleTransform; // Reference to the reticle RectTransform
+    const float DefaultBulletSpeed = 1000f;
 
-    private void Start()
+    public LayerMask groundLayerMask;
+
+    PlayerAircraft player;
+    RectTransform rect, canvas;
+
+    void Start()
     {
-        bulletSpeed = 1000;//Guns.instance.shootForce;
-        canvasRect = GameObject.Find("HUD(Canvas)").GetComponent<RectTransform>();
-        reticleTransform = GetComponent<RectTransform>();
+        player = GetComponentInParent<PlayerAircraft>();
+        rect = GetComponent<RectTransform>();
+        canvas = player.Hud.GetComponent<RectTransform>();
     }
 
-    private void Update()
+    void Update()
     {
-        // Calculate initial velocity of the bullet
-        Vector3 initialVelocity = gunTransform.forward * bulletSpeed;
+        var guns = player.Weapons.Current as Guns;
+        var gun = player.Weapons.transform;
+        Vector3 velocity = gun.forward * (guns != null ? guns.MuzzleSpeed : DefaultBulletSpeed);
+        float time = 2 * velocity.y / Physics.gravity.y;
+        Vector3 hitPoint = gun.position + velocity * time;
+        if (Physics.Raycast(hitPoint, Vector3.down, out var hit, Mathf.Infinity, groundLayerMask)) hitPoint = hit.point;
 
-        // Calculate time of flight
-        float time = CalculateTimeOfFlight(initialVelocity.y);
-
-        // Calculate predicted hit point
-        Vector3 predictedHitPoint = CalculatePredictedHitPoint(initialVelocity, time);
-
-        // Project predicted hit point onto the canvas
-        Vector2 canvasPos = ProjectToCanvas(predictedHitPoint);
-
-        // Update reticle position on the canvas
-        UpdateReticlePosition(canvasPos);
-    }
-
-    float CalculateTimeOfFlight(float verticalInitialVelocity)
-    {
-        return (2 * verticalInitialVelocity) / Physics.gravity.y;
-    }
-
-    Vector3 CalculatePredictedHitPoint(Vector3 initialVelocity, float time)
-    {
-        // Assuming no air resistance, calculate predicted hit point using kinematic equations
-        Vector3 predictedHitPoint = gunTransform.position + initialVelocity * time;
-
-        // Raycast downwards to find the actual ground position
-        RaycastHit hit;
-        if (Physics.Raycast(predictedHitPoint, Vector3.down, out hit, Mathf.Infinity, groundLayerMask))
-        {
-            return hit.point;
-        }
-
-        // If no ground hit, return the predicted hit point
-        return predictedHitPoint;
-    }
-
-    Vector2 ProjectToCanvas(Vector3 worldPosition)
-    {
-        // Convert world position to viewport space
-        Vector3 viewportPos = Camera.main.WorldToViewportPoint(worldPosition);
-
-        // Convert viewport position to canvas position
-        Vector2 canvasPos = new Vector2(
-            viewportPos.x * canvasRect.sizeDelta.x,
-            viewportPos.y * canvasRect.sizeDelta.y
-        );
-
-        return canvasPos;
-    }
-
-    void UpdateReticlePosition(Vector2 canvasPos)
-    {
-        // Update reticle position on the canvas
-        reticleTransform.anchoredPosition = canvasPos;
+        if (Camera.main == null) return;
+        rect.anchoredPosition = Vector2.Scale(Camera.main.WorldToViewportPoint(hitPoint), canvas.sizeDelta);
     }
 }

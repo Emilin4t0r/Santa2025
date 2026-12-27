@@ -95,7 +95,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 323913851302052492}
-  - component: {fileID: 6244169219876711496}
   m_Layer: 0
   m_Name: IRMissileDouble
   m_TagString: Untagged
@@ -121,21 +120,6 @@ Transform:
   - {fileID: 9207280561422778906}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 90}
---- !u!114 &6244169219876711496
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1948785836002573965}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2e2bc08577448584892290cf89ddbcb5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  missiles:
-  - {fileID: 6549781922478573952}
-  - {fileID: 17685812753147362}
 --- !u!1 &4370900826384745642
 GameObject:
   m_ObjectHideFlags: 0
@@ -348,17 +332,6 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: ef8fa93a7dc193b49b6c97ec68e5b6e3, type: 3}
---- !u!114 &6549781922478573952 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 7280308103679247811, guid: ef8fa93a7dc193b49b6c97ec68e5b6e3, type: 3}
-  m_PrefabInstance: {fileID: 4606520860871707715}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 117f14923cf561f4486198b2e6a3baf5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!4 &9207280561422778906 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 4623915552872173145, guid: ef8fa93a7dc193b49b6c97ec68e5b6e3, type: 3}
@@ -477,17 +450,6 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: ef8fa93a7dc193b49b6c97ec68e5b6e3, type: 3}
---- !u!114 &17685812753147362 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 7280308103679247811, guid: ef8fa93a7dc193b49b6c97ec68e5b6e3, type: 3}
-  m_PrefabInstance: {fileID: 7293030403043237921}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 117f14923cf561f4486198b2e6a3baf5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!4 &2674432500731588216 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 4623915552872173145, guid: ef8fa93a7dc193b49b6c97ec68e5b6e3, type: 3}

@@ -1,78 +1,44 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
+/// <summary>Camera of the rear view globe. Zooms in on whoever it tracks.</summary>
 public class RearCamera : MonoBehaviour
 {
-    public static RearCamera instance;
+    const float FreeFieldOfView = 20f;
+    const float DistanceToFieldOfView = 1f / 120f;
+    const float MinFieldOfView = 0.5f;
+    const float StaticDuration = 0.4f;
+
+    public TVStatic tvStatic;
 
     Camera cam;
-	public bool flipHorizontal;	
+    Quaternion restRotation;
 
-	public Transform trackTarget;
-	Quaternion origRot;
-
-    AircraftUtils au;
-	public TVStatic tvStatic;
+    /// <summary>Null while it just looks back.</summary>
+    public Combatant Target { get; private set; }
 
     void Awake()
-	{
-		cam = GetComponent<Camera>();
-		instance = this;
-    }
-
-    private void Start()
     {
-        au = AircraftUtils.instance;
-        origRot = transform.localRotation;
+        cam = GetComponent<Camera>();
+        restRotation = transform.localRotation;
     }
 
-    void OnPreCull()
-	{
-		cam.ResetWorldToCameraMatrix();
-		cam.ResetProjectionMatrix();
-		Vector3 scale = new Vector3(flipHorizontal ? -1 : 1, 1, 1);
-		cam.projectionMatrix = cam.projectionMatrix * Matrix4x4.Scale(scale);
-	}
-
-	void OnPreRender()
-	{
-		GL.invertCulling = flipHorizontal;
-	}
-
-	void OnPostRender()
-	{
-		GL.invertCulling = false;
-	}
-
-    private void Update()
+    void LateUpdate()
     {
-        if (!au.turnedOn) return;
-
-        if (trackTarget)
-		{
-			transform.LookAt(trackTarget);
-			cam.fieldOfView = Vector3.Distance(transform.position, trackTarget.position) / 120;
-		}
+        if (Target == null) return;
+        transform.LookAt(Target.transform);
+        cam.fieldOfView = Mathf.Max(MinFieldOfView, Vector3.Distance(transform.position, Target.transform.position) * DistanceToFieldOfView);
     }
 
-    public void StartTrack(Transform target)
-	{				
-		trackTarget = target;
-        StartCoroutine(TVStatic(0.4f));
-    }
-	public void FreeCamera()
-	{
-        transform.localRotation = origRot;
-		trackTarget = null;
-		cam.fieldOfView = 20;
-		StartCoroutine(TVStatic(0.4f));
-    }
-
-	IEnumerator TVStatic(float length)
-	{
-		tvStatic.ToggleStatic(true);
-        yield return new WaitForSeconds(length);
-        tvStatic.ToggleStatic(false);
+    /// <param name="target">Null to look straight back again.</param>
+    public void Track(Combatant target)
+    {
+        if (Target == target) return;
+        Target = target;
+        if (target == null)
+        {
+            transform.localRotation = restRotation;
+            cam.fieldOfView = FreeFieldOfView;
+        }
+        tvStatic.Play(StaticDuration);
     }
 }

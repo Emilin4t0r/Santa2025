@@ -21428,24 +21428,28 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 511d0d8f96cedb342a520b1a8d04e846, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  jetSpdOnLaunch: 0
   thrust: 180
   acceleration: 45
   maxSpeed: 650
   turnSpeed: 150
   lifeTime: 7
-  visualRotationSpeed: 3000
-  deviationMagnitude: 0.1
-  deviationFrequency: 0.01
-  damageRange: {x: 7.5, y: 20}
-  damageRadius: 25
   armingDelay: 0.4
-  explosion: {fileID: 5606332623978223097, guid: 21db634490ee48f4c8f3d832a2e1f6d7, type: 3}
-  target: {fileID: 0}
+  damageRange: {x: 4, y: 10}
+  damageRadius: 25
+  rotator: {fileID: 2678811990285353605}
+  visualRotationSpeed: 3000
+  visualSizeOnLaunch: 3
   pointLight: {fileID: 7033049844628030185}
   finsToHide: {fileID: 3847761042793156235}
+  explosion: {fileID: 5606332623978223097, guid: 21db634490ee48f4c8f3d832a2e1f6d7, type: 3}
   explosionEffectSize: 4
-  targetSet: 0
+  deviationMagnitude: 0.1
+  deviationFrequency: 0.01
+  wanderCone: 15
+  straightness: 0.05
+  homingDeviation: 0.04
+  finalApproach: 200
+  fuseRadius: 8
 --- !u!114 &3216606383144351468
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -21459,7 +21463,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   scanFrequency: 0.1
-  scanRadius: 80
+  range: 200
+  halfAngle: 30
 --- !u!1 &7033049844628030185
 GameObject:
   m_ObjectHideFlags: 0

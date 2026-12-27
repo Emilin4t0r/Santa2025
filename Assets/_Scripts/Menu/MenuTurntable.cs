@@ -3,54 +3,38 @@ using UnityEngine;
 
 public class MenuTurntable : MonoBehaviour
 {
-    public static MenuTurntable instance;
-    Transform mainCam;
+    const float MenuHeight = -3f, HangarHeight = -4f;
 
     public float spd;
     public float mouseRotateSpd;
     [HideInInspector] public bool spin;
 
-    bool inLowerPos;
+    bool inHangar;
 
-    private void Awake()
-    {
-        instance = this;
-    }
-
-    private void Start()
-    {
-        spin = true;
-        mainCam = Camera.main.transform;
-    }
+    void Start() => spin = true;
 
     void Update()
     {
-        if (spin)
-        {
-            transform.Rotate(0, spd * Time.deltaTime, 0);
-        }
+        if (spin) transform.Rotate(0, spd * Time.deltaTime, 0);
     }
 
-    private void OnMouseDrag()
-    {
-        var x = Input.GetAxis("Mouse X");
-        transform.Rotate(0, x * spd * mouseRotateSpd * Time.deltaTime, 0);
-    }
+    // Mouse movement is already per frame, so no deltaTime. 60 keeps the speed it had at 60 fps.
+    void OnMouseDrag() =>
+        transform.Rotate(0, Input.GetAxis("Mouse X") * spd * mouseRotateSpd / 60f, 0);
 
     public void TogglePosition()
     {
-        if (!inLowerPos)
+        inHangar = !inHangar;
+        spin = !inHangar;
+        transform.DOKill();
+        if (inHangar)
         {
-            transform.DOLocalMoveY(-4, 1.5f).SetEase(Ease.InOutSine);
-            transform.DORotate(new Vector3(0, 0, 0), 1.5f);
-            spin = false;
-            inLowerPos = true;
+            transform.DOLocalMoveY(HangarHeight, 1.5f).SetEase(Ease.InOutSine).SetLink(gameObject);
+            transform.DORotate(Vector3.zero, 1.5f).SetLink(gameObject);
         }
         else
         {
-            transform.DOLocalMoveY(-3, 1).SetEase(Ease.InOutSine);
-            spin = true;
-            inLowerPos = false;
+            transform.DOLocalMoveY(MenuHeight, 1).SetEase(Ease.InOutSine).SetLink(gameObject);
         }
     }
 }

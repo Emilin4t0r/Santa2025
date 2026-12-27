@@ -3,23 +3,13 @@ using UnityEngine;
 public class AircraftCollision : MonoBehaviour
 {
     public WheelCollider[] wheels;
-    public static bool isGrounded;
 
-    private void FixedUpdate()
-    {
-        CheckGrounded();
-    }
+    /// <summary>True while any wheel touches the ground.</summary>
+    public bool IsGrounded { get; private set; }
 
-    void CheckGrounded()
+    void FixedUpdate()
     {
-        foreach (var w in wheels)
-        {
-            if (w.isGrounded)
-            {
-                isGrounded = true;
-                return;
-            }
-        }
-        isGrounded = false;
+        IsGrounded = false;
+        foreach (var wheel in wheels) IsGrounded |= wheel.isGrounded;
     }
 }

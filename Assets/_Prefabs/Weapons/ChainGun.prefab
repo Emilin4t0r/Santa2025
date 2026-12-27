@@ -1027,6 +1027,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1372080676003762569}
   - component: {fileID: 2712648473292107418}
+  - component: {fileID: 1189009281616144162}
   m_Layer: 3
   m_Name: ChainGun
   m_TagString: Gun
@@ -1077,6 +1078,22 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &1189009281616144162
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3225486347537766823}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5a22b53db746a9645933070129c18e8d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  muzzle: {fileID: 2431094945800084758}
+  flashLight: {fileID: 9207409479668321857}
+  flashModel: {fileID: 1153529540101240702}
+  animator: {fileID: 2712648473292107418}
 --- !u!1 &3723882848506459747
 GameObject:
   m_ObjectHideFlags: 0

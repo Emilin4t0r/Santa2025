@@ -1,32 +1,21 @@
-using DG.Tweening;
-using NUnit.Framework;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
+/// <summary>Sets off a row of explosions as soon as it is activated.</summary>
 public class ExplosionsTimer : MonoBehaviour
 {
     public List<GameObject> explosions;
-
     public float timeBetweenExplosions;
-    float nextExplosionTime;
-    int iNextExplosion;
-    bool stopExplosions;
 
-    private void Update()
+    IEnumerator Start()
     {
-        if (stopExplosions)
-            return;
-        if (Time.time > nextExplosionTime)
+        var step = new WaitForSeconds(timeBetweenExplosions);
+        foreach (var explosion in explosions)
         {
-            explosions[iNextExplosion].SetActive(true);
+            explosion.SetActive(true);
             Helpers.ExplosionSound(transform.position);
-            nextExplosionTime = Time.time + timeBetweenExplosions;
-            ++iNextExplosion;
-
-            if (iNextExplosion == explosions.Count)
-            {
-                stopExplosions = true;
-            }
+            yield return step;
         }
     }
 }

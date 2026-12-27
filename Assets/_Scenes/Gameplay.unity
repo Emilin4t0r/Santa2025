@@ -26588,8 +26588,9 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 31758380}
+  - component: {fileID: 1705203301}
   m_Layer: 7
-  m_Name: ArenaEscapeForEnemies
+  m_Name: ArenaCentre
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -26610,6 +26611,18 @@ Transform:
   m_Children: []
   m_Father: {fileID: 594302742}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1705203301
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 31758379}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 501e3bc4de782434ea7303f70ca33e46, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &31872639
 GameObject:
   m_ObjectHideFlags: 0
@@ -28262,10 +28275,6 @@ PrefabInstance:
     - target: {fileID: 3910790741541197771, guid: fb69d3696029e4f4497996beac0ab7e1, type: 3}
       propertyPath: maxTurnRate
       value: 30
-      objectReference: {fileID: 0}
-    - target: {fileID: 3910790741541197771, guid: fb69d3696029e4f4497996beac0ab7e1, type: 3}
-      propertyPath: escapeTurnRate
-      value: 20
       objectReference: {fileID: 0}
     - target: {fileID: 3910790741541197771, guid: fb69d3696029e4f4497996beac0ab7e1, type: 3}
       propertyPath: moveAcceleration
@@ -488918,7 +488927,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 849061036}
-  - component: {fileID: 849061037}
   m_Layer: 0
   m_Name: Enemies
   m_TagString: Untagged
@@ -488944,18 +488952,6 @@ Transform:
   - {fileID: 46225068}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &849061037
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 849061035}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: cda8b0cf17ec9734bb3b36af27bab7e3, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!43 &849694644
 Mesh:
   m_ObjectHideFlags: 0
@@ -773463,7 +773459,7 @@ GameObject:
   - component: {fileID: 1339495985}
   - component: {fileID: 1339495984}
   m_Layer: 0
-  m_Name: AllTargets
+  m_Name: MatchController
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -773478,14 +773474,13 @@ MonoBehaviour:
   m_GameObject: {fileID: 1339495983}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c43e30d2d658c1c4196443bff4652014, type: 3}
+  m_Script: {fileID: 11500000, guid: 0cdd472f91cab684b90b58e8dd629c7c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  targets:
-  - {fileID: 1544957881}
-  - {fileID: 1981323285234558245}
-  - {fileID: 1801063963}
-  - {fileID: 46225068}
+  startDelay: 9.5
+  duration: 181
+  endFadeTime: 3
+  endFade: {fileID: 951968593}
 --- !u!4 &1339495985
 Transform:
   m_ObjectHideFlags: 0
@@ -900362,10 +900357,6 @@ PrefabInstance:
       propertyPath: m_Layer
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 2399939068651302238, guid: f3a637a10b8bcc34b8d8c086b883d343, type: 3}
-      propertyPath: hp
-      value: 
-      objectReference: {fileID: 1544957882}
     - target: {fileID: 2429253955949488756, guid: f3a637a10b8bcc34b8d8c086b883d343, type: 3}
       propertyPath: m_Layer
       value: 0
@@ -900466,10 +900457,6 @@ PrefabInstance:
       propertyPath: m_Layer
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 3701589704169907000, guid: f3a637a10b8bcc34b8d8c086b883d343, type: 3}
-      propertyPath: mouseAim
-      value: 
-      objectReference: {fileID: 1848872160}
     - target: {fileID: 3717084175839306270, guid: f3a637a10b8bcc34b8d8c086b883d343, type: 3}
       propertyPath: m_Layer
       value: 0
@@ -900666,18 +900653,6 @@ PrefabInstance:
       propertyPath: m_Layer
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 6588497839101735386, guid: f3a637a10b8bcc34b8d8c086b883d343, type: 3}
-      propertyPath: fakeCursor
-      value: 
-      objectReference: {fileID: 1848872157}
-    - target: {fileID: 6588497839101735386, guid: f3a637a10b8bcc34b8d8c086b883d343, type: 3}
-      propertyPath: steerForce
-      value: 10
-      objectReference: {fileID: 0}
-    - target: {fileID: 6588497839101735386, guid: f3a637a10b8bcc34b8d8c086b883d343, type: 3}
-      propertyPath: cursorSensitivity
-      value: 1
-      objectReference: {fileID: 0}
     - target: {fileID: 6824354198124729987, guid: f3a637a10b8bcc34b8d8c086b883d343, type: 3}
       propertyPath: m_Layer
       value: 0
@@ -900725,10 +900700,6 @@ PrefabInstance:
     - target: {fileID: 7332550906047054047, guid: f3a637a10b8bcc34b8d8c086b883d343, type: 3}
       propertyPath: m_IsActive
       value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7444571708029612544, guid: f3a637a10b8bcc34b8d8c086b883d343, type: 3}
-      propertyPath: gameTime
-      value: 181
       objectReference: {fileID: 0}
     - target: {fileID: 7464667616264663638, guid: f3a637a10b8bcc34b8d8c086b883d343, type: 3}
       propertyPath: m_Layer
@@ -900809,18 +900780,6 @@ PrefabInstance:
     - target: {fileID: 8134708098892357403, guid: f3a637a10b8bcc34b8d8c086b883d343, type: 3}
       propertyPath: m_Layer
       value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 8290679592805362151, guid: f3a637a10b8bcc34b8d8c086b883d343, type: 3}
-      propertyPath: plrDeathPrefab
-      value: 
-      objectReference: {fileID: 7070465220517492653, guid: e575b3ff106af594b8f334331d6f6ce0, type: 3}
-    - target: {fileID: 8290679592805362151, guid: f3a637a10b8bcc34b8d8c086b883d343, type: 3}
-      propertyPath: terrainWarningDist
-      value: 500
-      objectReference: {fileID: 0}
-    - target: {fileID: 8290679592805362151, guid: f3a637a10b8bcc34b8d8c086b883d343, type: 3}
-      propertyPath: terrainWarningDistDown
-      value: 85
       objectReference: {fileID: 0}
     - target: {fileID: 8368259928223650604, guid: f3a637a10b8bcc34b8d8c086b883d343, type: 3}
       propertyPath: m_Layer
@@ -900906,9 +900865,7 @@ PrefabInstance:
       propertyPath: m_Layer
       value: 0
       objectReference: {fileID: 0}
-    m_RemovedComponents:
-    - {fileID: 5775792064704262037, guid: f3a637a10b8bcc34b8d8c086b883d343, type: 3}
-    - {fileID: 6588497839101735386, guid: f3a637a10b8bcc34b8d8c086b883d343, type: 3}
+    m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects:
     - targetCorrespondingSourceObject: {fileID: 5622311261919150988, guid: f3a637a10b8bcc34b8d8c086b883d343, type: 3}
@@ -900916,22 +900873,6 @@ PrefabInstance:
       addedObject: {fileID: 576562966}
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: f3a637a10b8bcc34b8d8c086b883d343, type: 3}
---- !u!4 &1544957881 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 7533986947536084115, guid: f3a637a10b8bcc34b8d8c086b883d343, type: 3}
-  m_PrefabInstance: {fileID: 1544957880}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &1544957882 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 3732689500098124734, guid: f3a637a10b8bcc34b8d8c086b883d343, type: 3}
-  m_PrefabInstance: {fileID: 1544957880}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!224 &1544957883 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 5622311261919150988, guid: f3a637a10b8bcc34b8d8c086b883d343, type: 3}
@@ -1069941,10 +1069882,6 @@ PrefabInstance:
     - target: {fileID: 3910790741541197771, guid: fb69d3696029e4f4497996beac0ab7e1, type: 3}
       propertyPath: maxTurnRate
       value: 30
-      objectReference: {fileID: 0}
-    - target: {fileID: 3910790741541197771, guid: fb69d3696029e4f4497996beac0ab7e1, type: 3}
-      propertyPath: escapeTurnRate
-      value: 20
       objectReference: {fileID: 0}
     - target: {fileID: 3910790741541197771, guid: fb69d3696029e4f4497996beac0ab7e1, type: 3}
       propertyPath: moveAcceleration
@@ -1390103,10 +1390040,6 @@ PrefabInstance:
     - target: {fileID: 3910790741541197771, guid: fb69d3696029e4f4497996beac0ab7e1, type: 3}
       propertyPath: maxTurnRate
       value: 30
-      objectReference: {fileID: 0}
-    - target: {fileID: 3910790741541197771, guid: fb69d3696029e4f4497996beac0ab7e1, type: 3}
-      propertyPath: escapeTurnRate
-      value: 20
       objectReference: {fileID: 0}
     - target: {fileID: 3910790741541197771, guid: fb69d3696029e4f4497996beac0ab7e1, type: 3}
       propertyPath: moveAcceleration

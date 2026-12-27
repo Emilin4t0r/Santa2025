@@ -1,309 +1,92 @@
-using System.Collections;
-using System.Collections.Generic;
-using System.Drawing;
 using TMPro;
 using UnityEngine;
-using UnityEngine.Rendering.Universal;
 
+/// <summary>Texts about the locked target, the targeting mode, and the state of the missile lock.</summary>
 public class TargetInfo : MonoBehaviour
 {
-    public static TargetInfo instance;
+    const float MetresPerSecondToKmh = 3.6f;
+    static readonly Vector3 CircleRestPosition = new(0, 60, 0);
 
-    BracketController bc;
-    AirplaneController ac;
-    Missiles irMissiles, radarMissiles;
-    Missiles activeMissiles;
-    Countermeasures countermeasures;
-
-    public TextMeshProUGUI target, targetingComputerState, enemyLock, enemyLaunch, mslLock;
-    float t_eLock, t_mLock, t_eLaunch;
-    public float f_eLock, f_mLock, f_eLaunch;
-    Transform mslLockCircle;
-    public Transform radarTrackerParent;
-
+    public TextMeshProUGUI target, targetingComputerState, mslLock;
+    [Tooltip("Seconds between flashes while a missile is seeking.")]
+    public float f_mLock;
     public float targetInfoUpdateFreq;
-    float timeToUpdateTargetInfo;
 
-    List<Transform> enemiesWithinGunsrange;
-    bool enemyLockFlasherRunning = false;
-    Coroutine enemyLockCoroutine = null;
+    PlayerAircraft player;
+    BracketController bracket;
+    Transform lockCircle;
+    float nextInfoUpdate, nextFlash;
 
-    AircraftUtils au;
-
-    private void Awake()
+    void Start()
     {
-        instance = this;
+        player = GetComponentInParent<PlayerAircraft>();
+        bracket = player.GetComponentInChildren<BracketController>(true);
+        lockCircle = mslLock.transform.GetChild(0);
+        ShowMissileLock(false);
     }
 
-    private void Start()
+    void Update()
     {
-        bc = BracketController.instance;
-        ac = AirplaneController.instance;
-        enemiesWithinGunsrange = new List<Transform>();
-        irMissiles = GameObject.Find("WeaponsDupe").transform.Find("IRMissiles").GetComponent<Missiles>();
-        radarMissiles = GameObject.Find("WeaponsDupe").transform.Find("RadarMissiles").GetComponent<Missiles>();
-        countermeasures = GameObject.Find("WeaponsDupe").transform.Find("CountermeasuresParent").GetComponent<Countermeasures>();
-        SetActiveMissilesToIR(true);
-        enemyLock.gameObject.SetActive(false);
-        enemyLaunch.gameObject.SetActive(false);
-        mslLock.text = "ACQUIRING";
-        mslLock.gameObject.SetActive(false);
-        mslLockCircle = mslLock.transform.GetChild(0);
-        au = AircraftUtils.instance;
-        ResetMslLockCircle();
+        targetingComputerState.text = player.Hud.hudMode == HUD.HUDMode.AirToAir ? "AIR COMBAT" : "GROUND STRIKE";
+        UpdateTargetText();
+        UpdateMissileLock();
     }
 
-    public void GetNewIRMsl()
+    void UpdateTargetText()
     {
-        irMissiles =  GameObject.Find("WeaponsDupe").transform.Find("IRMissiles(Clone)").GetComponent<Missiles>();
-        SetActiveMissilesToIR(true);
-    }
-    public void GetNewRadarMsl()
-    {
-        radarMissiles = GameObject.Find("WeaponsDupe").transform.Find("RadarMissiles(Clone)").GetComponent<Missiles>();
-        SetActiveMissilesToIR(false);
-    }
-
-    public void LoadHUDAfterBootup()
-    {
-
-    }
-
-    public void SetActiveMissilesToIR(bool yes)
-    {
-        if (yes)
-            activeMissiles = irMissiles;
-        else
-            activeMissiles = radarMissiles;
-    }
-
-    private void Update()
-    {
-        if (bc.lockedOn)
-        {
-            if (Time.time > timeToUpdateTargetInfo)
-            {
-                RefreshTargetInfo();
-                timeToUpdateTargetInfo = Time.time + targetInfoUpdateFreq;
-            }
-            target.rectTransform.position = bc.GetComponent<RectTransform>().position;
-        }
-        else
+        var locked = player.LockedTarget;
+        if (locked == null)
         {
             target.text = "";
+            nextInfoUpdate = 0;
+            return;
         }
+
+        target.rectTransform.position = bracket.transform.position;
+        if (Time.time < nextInfoUpdate) return;
+        nextInfoUpdate = Time.time + targetInfoUpdateFreq;
+        int distance = (int)Vector3.Distance(player.transform.position, locked.transform.position);
+        int speed = (int)(locked.Velocity.magnitude * MetresPerSecondToKmh);
+        target.text = $"TARGET\n{distance:D4} m\n{speed:D4} km/h\n";
     }
 
-    private void FixedUpdate()
+    void UpdateMissileLock()
     {
-        targetingComputerState.text = "TARGETING MODE:\n";
-        targetingComputerState.text = HUD.instance.hudMode == HUD.HUDMode.AirToAir ? "AIR COMBAT" : "GROUND STRIKE";
-
-        if (au.turnedOn)
+        var missiles = player.Weapons.Current as Missiles;
+        switch (missiles != null ? missiles.State : LockState.None)
         {
-            CheckForEnemyForRearCam();
-        }
-
-        if (activeMissiles.seeking)
-        {
-            FlashMslLock("ACQUIRING");
-            if (bc.lockedOn)
-            {
-                Transform reticle = null;
-                foreach (Transform child in radarTrackerParent)
+            case LockState.Seeking:
+                mslLock.text = "ACQUIRING";
+                if (Time.time > nextFlash)
                 {
-                    if (child.GetComponent<RadarTracker>().target == bc.lockedOn)
-                    {
-                        reticle = child;
-                    }
+                    nextFlash = Time.time + f_mLock;
+                    mslLock.gameObject.SetActive(!mslLock.gameObject.activeSelf);
                 }
-                MissileLockCircleOnTarget(reticle);
-            }
-        }
-        else if (activeMissiles.lockedOn)
-        {
-            if (!mslLock.gameObject.activeSelf)
+                MoveCircleTo(player.LockedTarget);
+                break;
+
+            case LockState.Locked:
+                mslLock.text = "LOCK";
                 mslLock.gameObject.SetActive(true);
-            mslLock.text = "LOCK";
-            Transform reticle = null;
-            foreach (Transform child in radarTrackerParent)
-            {
-                if (child.GetComponent<RadarTracker>().target == activeMissiles.lockedOn)
-                {
-                    reticle = child;
-                }
-            }
-            if (reticle != null) MissileLockCircleOnTarget(reticle);
-        }
-        else
-        {
-            if (mslLock.gameObject.activeSelf)
-            {
-                mslLock.gameObject.SetActive(false);
-                ResetMslLockCircle();
-            }
+                MoveCircleTo(missiles.LockTarget);
+                break;
+
+            default:
+                if (mslLock.gameObject.activeSelf) ShowMissileLock(false);
+                break;
         }
     }
 
-    void CheckForEnemyForRearCam()
+    void ShowMissileLock(bool visible)
     {
-        if (EnemiesController.enemiesAttacking.Count > 0)
-        {
-            if (RearCamera.instance.trackTarget == null)
-                RearCamera.instance.StartTrack(EnemiesController.enemiesAttacking[0].transform);
-        }
-        else
-        {
-            if (RearCamera.instance.trackTarget != null)
-                RearCamera.instance.FreeCamera();
-        }
-        TargetDirectionIndicator.instance.CheckForThreats();
+        mslLock.gameObject.SetActive(visible);
+        lockCircle.localPosition = CircleRestPosition;
     }
 
-    void ResetMslLockCircle()
+    void MoveCircleTo(Combatant contact)
     {
-        mslLockCircle.localPosition = new Vector3(0, 60, 0);
-    }
-    void MissileLockCircleOnTarget(Transform reticle)
-    {
-        Vector3 worldPos = reticle.position;
-        Vector3 localTargetPos = mslLockCircle.transform.parent.InverseTransformPoint(worldPos);
-        mslLockCircle.localPosition = localTargetPos;
-    }
-
-    void RefreshTargetInfo()
-    {
-        float targetDist = Vector3.Distance(ac.transform.position, bc.lockedOn.transform.position);
-        target.text = "TARGET\n" + ((int)targetDist).ToString("D4") + " m\n";
-        float spd = bc.lockedOn.GetComponent<EnemySantaMove>().currentVelocity.magnitude * 3.6f;
-        target.text += ((int)spd).ToString("D4") + " km/h\n";
-    }
-
-    void FlashMslLock(string text)
-    {
-        mslLock.text = text;
-        t_mLock += Time.fixedDeltaTime;
-        if (t_mLock > f_mLock)
-        {
-            mslLock.gameObject.SetActive(!mslLock.gameObject.activeSelf);
-            t_mLock = 0;
-        }
-    }
-
-    GameObject rwr_lockSound;
-    public void ChangeEnemiesInGunrange(Transform enemy, bool remove)
-    {
-        if (enemy == null) return;
-        if (enemiesWithinGunsrange == null) enemiesWithinGunsrange = new List<Transform>();
-
-        if (!remove)
-        {
-            if (!enemiesWithinGunsrange.Contains(enemy))
-                enemiesWithinGunsrange.Add(enemy);
-        }
-        else
-        {
-            if (enemiesWithinGunsrange.Contains(enemy))
-                enemiesWithinGunsrange.Remove(enemy);
-        }
-
-        if (enemiesWithinGunsrange.Count == 1)
-        {
-            // Spawn sound
-            if (rwr_lockSound == null)
-                rwr_lockSound = SoundSpawner.SpawnSoundLoop(ac.transform.position, ac.transform, SoundLibrary.GetClip("rwr_lock"), 0, false, 0.55f);
-
-            // Start lock flash
-            if (!enemyLockFlasherRunning)
-            {
-                enemyLockCoroutine = StartCoroutine(EnemyLockFlashLoop());
-                enemyLockFlasherRunning = true;
-            }
-        }
-        if (enemiesWithinGunsrange.Count == 0)
-        {
-            // End sound
-            SoundSpawner.EndLoop(rwr_lockSound);
-            rwr_lockSound = null;
-
-            // Stop lock flash
-            if (enemyLockFlasherRunning && enemyLockCoroutine != null)
-            {
-                StopCoroutine(enemyLockCoroutine);
-                enemyLockCoroutine = null;
-                enemyLockFlasherRunning = false;
-            }
-
-            // Make sure lock warning text is off
-            if (enemyLock.gameObject.activeSelf)
-            {
-                enemyLock.gameObject.SetActive(false);
-            }
-        }
-    }
-
-    IEnumerator EnemyLockFlashLoop()
-    {
-        // Ensure text is initially visible
-        enemyLock.gameObject.SetActive(true);
-
-        // Small wait so we don't constantly turn it on and off for like 1 frame
-        yield return new WaitForSeconds(0.25f);
-
-        while (enemiesWithinGunsrange.Count > 0)
-        {
-            // On for f_eLock seconds
-            enemyLock.gameObject.SetActive(true);
-            yield return new WaitForSeconds(f_eLock);
-
-
-            // Off for f_eLock seconds
-            enemyLock.gameObject.SetActive(false);
-            yield return new WaitForSeconds(f_eLock);
-        }
-        // Ensure off when we exit
-        enemyLock.gameObject.SetActive(false);
-        enemyLockFlasherRunning = false;
-        enemyLockCoroutine = null;
-    }
-
-    void FlashEnemyFire()
-    {
-        t_eLaunch += Time.fixedDeltaTime;
-        if (t_eLaunch > f_eLaunch)
-        {
-            enemyLaunch.gameObject.SetActive(!enemyLaunch.gameObject.activeSelf);
-            t_eLaunch = 0;
-        }
-    }
-
-    bool enemyFireWarningActive;
-    public void TriggerEnemyFireWarning(Transform enemy)
-    {
-        if (!enemyFireWarningActive && enemyLockFlasherRunning)
-        {
-            if (countermeasures.flares.Count > 0)
-            {
-                var tts = TooltipSpawner.instance;
-                tts.ShowTooltip(tts.tt_flare);
-            }
-
-            StartCoroutine(EnemyFireWarning(Time.time + 1));
-            if (enemy != EnemiesController.enemiesAttacking[0].transform) // If enemy isn't the one already being tracked:
-                RearCamera.instance.StartTrack(enemy);
-        }
-    }
-    IEnumerator EnemyFireWarning(float t_stopFlash)
-    {
-        enemyFireWarningActive = true;
-        SoundSpawner.SpawnSound(ac.transform.position, ac.transform, SoundLibrary.GetClip("rwr_missile"), 0, 0, 0.8f);
-        while (Time.time < t_stopFlash)
-        {
-            FlashEnemyFire();
-            yield return null;
-        }
-        enemyLaunch.gameObject.SetActive(false);
-        enemyFireWarningActive = false;
-        CheckForEnemyForRearCam();
+        var tracker = player.Radar.GetTracker(contact);
+        if (tracker != null)
+            lockCircle.localPosition = lockCircle.parent.InverseTransformPoint(tracker.transform.position);
     }
 }

@@ -202,6 +202,7 @@ MonoBehaviour:
   barColor: {r: 0.015686275, g: 0.93725497, b: 0.74509805, a: 1}
   damageColor: {r: 1, g: 1, b: 1, a: 1}
   damageText: {fileID: 4480167633562428334}
+  hitDuration: 0.35
 --- !u!1 &6590476071458320982
 GameObject:
   m_ObjectHideFlags: 0
@@ -394,6 +395,7 @@ MonoBehaviour:
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -517,5 +519,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b0bc7bab3fa41c844ace2652b6c6d7cf, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  target: {fileID: 0}
   targetFollowSpeed: 30

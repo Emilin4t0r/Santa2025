@@ -1,40 +1,29 @@
 using UnityEngine;
 using UnityEngine.UI;
 
+/// <summary>Boot animation of the HUD.</summary>
 public class HUDTurnOn : MonoBehaviour
 {
-    public static HUDTurnOn instance;
+    const string BootState = "HUDTurnOn";
 
     public Image mainHudMask;
-    Animator anim;
     public GameObject loadHUD;
-    public bool waitingForBootup;
 
-    private void Awake()
-    {
-        instance = this;        
-    }
+    Animator animator;
 
     void Start()
     {
-        waitingForBootup = true;
-        anim = GetComponent<Animator>();
-        anim.SetTrigger("TurnOn");
+        animator = GetComponent<Animator>();
+        animator.SetTrigger("TurnOn");
         mainHudMask.color = new Color(1, 1, 1, 0);
     }
 
-    private void Update()
+    void Update()
     {
-        if (waitingForBootup)
-        {
-            AnimatorStateInfo stateInfo = anim.GetCurrentAnimatorStateInfo(0); // layer 0
-            if (stateInfo.IsName("HUDTurnOn") && stateInfo.normalizedTime >= 1f)
-            {
-                print("Boot anim finished!");
-                loadHUD.SetActive(false);
-                mainHudMask.color = new Color(1, 1, 1, 1);
-                waitingForBootup = false;
-            }
-        }
+        var state = animator.GetCurrentAnimatorStateInfo(0);
+        if (!state.IsName(BootState) || state.normalizedTime < 1f) return;
+        loadHUD.SetActive(false);
+        mainHudMask.color = Color.white;
+        enabled = false;
     }
 }

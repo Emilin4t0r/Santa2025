@@ -1,117 +1,57 @@
 using UnityEngine;
 
+/// <summary>Dial with arrows towards whoever is attacking.</summary>
 public class TargetDirectionIndicator : MonoBehaviour
 {
-    public static TargetDirectionIndicator instance;
-
     public Transform arrowU, arrowD, arrowL, arrowR;
-    public static Transform currentThreat;
     public GameObject threatText;
     public float threatFlashFrequency;
+    [Tooltip("Minimum component ratio to activate an arrow")]
+    [Range(0f, 1f)] public float threshold = 0.5f;
 
-    [Range(0f, 1f)]
-    public float threshold = 0.5f; // Minimum component ratio to activate an arrow
+    PlayerAircraft player;
+    float nextFlash;
 
-    AircraftUtils au;
-
-    private void Awake()
+    void Start()
     {
-        instance = this;
+        player = GetComponentInParent<PlayerAircraft>();
+        Clear();
     }
 
-    private void Start()
+    void Update()
     {
-        au = AircraftUtils.instance;
-        DisableAllArrows();
-        ToggleThreatText(false);
+        var attackers = player.Combatant.Attackers;
+        if (!player.HasPower || attackers.Count == 0)
+        {
+            if (threatText.activeSelf || AnyArrow) Clear();
+            return;
+        }
+
+        Vector3 direction = transform.InverseTransformDirection(attackers[0].transform.position - transform.position);
+        float side = Mathf.Abs(direction.x), front = Mathf.Abs(direction.z);
+        bool showFront = front >= side * threshold, showSide = side >= front * threshold;
+        SetArrows(showFront && direction.z > 0, showFront && direction.z < 0, showSide && direction.x < 0, showSide && direction.x > 0);
+
+        if (Time.time < nextFlash) return;
+        nextFlash = Time.time + threatFlashFrequency;
+        threatText.SetActive(!threatText.activeSelf);
+        if (threatText.activeSelf)
+            SoundSpawner.SpawnSound(transform.position, transform.parent, Sfx.RwrTarget, 0, 0f, 0.75f);
     }
 
-    private void Update()
+    bool AnyArrow => arrowU.gameObject.activeSelf || arrowD.gameObject.activeSelf || arrowL.gameObject.activeSelf || arrowR.gameObject.activeSelf;
+
+    void Clear()
     {
-        if (!au.turnedOn) return;
-
-        // !Threats are checked in TargetInfo.cs row 146!
-
-        if (currentThreat != null)
-        {
-            UpdateArrows();
-        }
-        else
-        {
-            DisableAllArrows();
-            ToggleThreatText(false);
-        }
+        SetArrows(false, false, false, false);
+        threatText.SetActive(false);
     }
 
-    public void CheckForThreats()
+    void SetArrows(bool up, bool down, bool left, bool right)
     {
-        if (EnemiesController.enemiesAttacking.Count > 0)
-        {
-            currentThreat = EnemiesController.enemiesAttacking[0].transform;
-        }
-        else
-        {
-            currentThreat = null;
-        }
-    }
-
-    void UpdateArrows()
-    {
-        // World-space vector to the threat
-        Vector3 toThreat = currentThreat.position - transform.position;
-
-        // Convert to local space relative to this object
-        Vector3 localDir = transform.InverseTransformDirection(toThreat);
-
-        // Zero out minor components
-        float absX = Mathf.Abs(localDir.x);
-        float absZ = Mathf.Abs(localDir.z);
-
-        // Reset all arrows first
-        DisableAllArrows();
-
-        // Determine dominant direction
-        if (absZ >= absX * threshold)
-        {
-            if (localDir.z > 0)
-                arrowU.gameObject.SetActive(true);
-            else if (localDir.z < 0)
-                arrowD.gameObject.SetActive(true);
-        }
-
-        if (absX >= absZ * threshold)
-        {
-            if (localDir.x > 0)
-                arrowR.gameObject.SetActive(true);
-            else if (localDir.x < 0)
-                arrowL.gameObject.SetActive(true);
-        }
-
-        FlashThreatText();
-    }
-
-    float nextThreatFlash;
-    void FlashThreatText()
-    {
-        if (Time.time > nextThreatFlash)
-        {
-            ToggleThreatText(!threatText.activeSelf);
-            nextThreatFlash = Time.time + threatFlashFrequency;
-        }
-    }
-
-    void ToggleThreatText(bool state)
-    {
-        threatText.SetActive(state);
-        if (state)
-            SoundSpawner.SpawnSound(transform.position, transform.parent, SoundLibrary.GetClip("rwr_target"), 0, 0f, 0.75f);
-    }
-
-    void DisableAllArrows()
-    {
-        arrowU.gameObject.SetActive(false);
-        arrowD.gameObject.SetActive(false);
-        arrowL.gameObject.SetActive(false);
-        arrowR.gameObject.SetActive(false);            
+        arrowU.gameObject.SetActive(up);
+        arrowD.gameObject.SetActive(down);
+        arrowL.gameObject.SetActive(left);
+        arrowR.gameObject.SetActive(right);
     }
 }

@@ -864,6 +864,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2633526896135409285}
   - component: {fileID: 7886399984885521890}
+  - component: {fileID: 2316367178991117542}
   m_Layer: 3
   m_Name: 100mmGun
   m_TagString: Gun
@@ -910,6 +911,22 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &2316367178991117542
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5467066879271241357}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5a22b53db746a9645933070129c18e8d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  muzzle: {fileID: 438258155604161903}
+  flashLight: {fileID: 4429044155511229052}
+  flashModel: {fileID: 6300114511588922506}
+  animator: {fileID: 7886399984885521890}
 --- !u!1 &6005293976597666452
 GameObject:
   m_ObjectHideFlags: 0
