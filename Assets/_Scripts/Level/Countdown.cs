@@ -14,6 +14,7 @@ public class Countdown : MonoBehaviour
     IEnumerator Start()
     {
         var step = new WaitForSeconds(timeBetweenNumbers);
+        yield return MatchController.WaitForBegin();
         yield return new WaitForSeconds(startDelay);
         SoundSpawner.SpawnSound(transform.position, transform, Sfx.Countdown, 0, 0);
         yield return new WaitForSeconds(VoiceDelay);

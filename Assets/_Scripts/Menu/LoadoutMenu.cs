@@ -42,8 +42,12 @@ public class LoadoutMenu : MonoBehaviour
     public void EndPreview(Hardpoint hardpoint) =>
         Preview(hardpoint, Catalog.Find(Loadout.Get(hardpoint.Id)));
 
-    public void Choose(Hardpoint hardpoint, WeaponDefinition weapon) =>
+    public void Choose(Hardpoint hardpoint, WeaponDefinition weapon)
+    {
         Loadout.Set(hardpoint.Id, weapon != null ? weapon.id : null);
+        // Online the host can start at any moment
+        if (OnlineSession.IsActive) GameSession.Loadout = Loadout.Clone();
+    }
 
     public void LookAtHardpoint(Vector3 position, Vector3 rotation)
     {

@@ -1,6 +1,6 @@
 # Santa fighter sim
 
-Unity 6000.0.63f1, URP, uGUI + TextMeshPro, DOTween, legacy Input Manager. Single player now, online multiplayer is planned.
+Unity 6000.0.63f1, URP, uGUI + TextMeshPro, DOTween, legacy Input Manager. Single player, and online for up to 4 (Netcode for GameObjects over Unity Relay).
 Scene order: Intro → MainMenu → LoadingScreen → Gameplay → Scoreboard. Every scene can also be played directly.
 
 ## Structure (`Assets/_Scripts`)
@@ -11,16 +11,27 @@ Scene order: Intro → MainMenu → LoadingScreen → Gameplay → Scoreboard. E
 | Combat | `Combatant` + `Health` on everything that fights, player or AI. `DamageInfo` always names the attacker, who gets the score |
 | Weapons | `WeaponsRig` = hardpoints + one `WeaponSystem` per `WeaponGroup` |
 | Player | `PlayerAircraft` is the root and knows all its parts. `PilotInput` gets a `PilotInputFrame` per frame from an `IPilotInputSource` |
+| Online | Lobby, connection and online matches, see below and `NETWORKING.md` |
 | HUD, EnemyAI, Level, Menu, Audio | |
 
-## Rules that keep multiplayer possible
+## Rules that keep multiplayer working
 
 - Code on an aircraft asks its own `PlayerAircraft` (`GetComponentInParent`). `PlayerAircraft.Local` is only for things outside of it, like fly-by sounds.
 - Read flight and weapon keys only in `LocalPilotInput`. Everything else uses `PilotInput.Current`.
-- Damage goes through `Health.ApplyDamage` or `AreaDamage.Apply`. Never change health or score directly.
+- Damage goes through `Health.ApplyDamage` or `AreaDamage.Apply`. Never change health or score directly. `Health.Take` is only for the host's answer.
 - Between scenes only plain data in `GameSession` survives, never scene objects.
 - No `GameObject.Find`, no lookups by object name or label text.
 - Sound names come from `Sfx`.
+
+## Online
+
+- Every pilot flies their own aircraft, and their computer decides what they hit. The host decides health, score, clock, AI, gifts and new lives. Everything on the other computers is a copy, only for show.
+- `OnlineMatch.Instance` is null in single player. `PlayerAircraft.IsLocal` and `Combatant.IsControlledHere` tell originals from copies. Copies must not deal damage, use ammo, shake the camera or play 2D sounds (`SoundBlend`).
+- `Aircraft Online` and `EnemySanta Online` (`Assets/_Prefabs/Online`) are variants of the single player prefabs: change those, the variants follow. A new part of `Aircraft.prefab` that only the pilot should have goes into `cockpitOnly` of `NetworkAircraft`, and is inactive in the variant.
+- A new prefab with a `NetworkObject` has to be added to `Network Prefabs`. Every `NetworkBehaviour` is in its own file.
+- A new weapon that isn't a gun must raise `Launched` and implement `LaunchCopy`, otherwise nobody else sees it.
+- Nothing may stop time (`Time.timeScale`) while `OnlineSession.IsActive`.
+- Two players on one computer: start the second build with `-profile second`.
 
 ## Balancing weapons
 

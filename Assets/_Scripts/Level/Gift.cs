@@ -8,6 +8,9 @@ public class Gift : MonoBehaviour
     [SerializeField] float horizontalDamp = 0.9999f;
     public GameObject collectParticle;
 
+    /// <summary>Which one it is in an online match.</summary>
+    public int Number { get; set; }
+
     Rigidbody rb;
     GameObject parachute;
     bool touchedGround, collected;
@@ -55,14 +58,28 @@ public class Gift : MonoBehaviour
             player = bullet.Owner.GetComponent<PlayerAircraft>();
         if (player == null) return;
 
+        // Online every pilot reports their own catch, and the host decides who was first
+        if (OnlineMatch.Instance == null) Collect(player);
+        else if (player.IsLocal) OnlineMatch.Instance.RequestGift(this, player);
+    }
+
+    /// <param name="player">Null if they are gone by now.</param>
+    public void Collect(PlayerAircraft player)
+    {
+        if (collected) return;
         collected = true;
+        if (player != null) Rearm(player);
+        Destroy(Instantiate(collectParticle, transform.position, transform.rotation), 3f);
+        Destroy(gameObject);
+    }
+
+    public static void Rearm(PlayerAircraft player)
+    {
         player.Weapons.RearmAll();
         if (player.IsLocal)
         {
             Notifications.Show("- All weapons rearmed! -");
-            SoundSpawner.SpawnSound(transform.position, null, Sfx.GiftPickup, 0, 0);
+            SoundSpawner.SpawnSound(player.transform.position, null, Sfx.GiftPickup, 0, 0);
         }
-        Destroy(Instantiate(collectParticle, transform.position, transform.rotation), 3f);
-        Destroy(gameObject);
     }
 }

@@ -20,8 +20,13 @@ MonoBehaviour:
   ricochetChance: 0.1
   ammoPerGun: 500
   fireRate: 0.015
+  useAutoAim: 1
   autoAimAngle: 10
   autoAimSpeed: 3
+  swayAngle: 0.8
+  swaySpeed: 3
+  jitterAngle: 0.3
+  jitterSpeed: 20
   blastRadius: 0
   blastDamage: 0
   cameraShake:
@@ -31,8 +36,3 @@ MonoBehaviour:
   gunAnimSpeed: 20
   muzzleFlashScale: 0.7
   shootVolume: 0.8
-  useAutoAim: 1
-  swayAngle: 0.4
-  swaySpeed: 0.5
-  jitterAngle: 0.1
-  jitterSpeed: 8

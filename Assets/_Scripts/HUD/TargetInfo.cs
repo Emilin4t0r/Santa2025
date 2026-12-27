@@ -47,7 +47,8 @@ public class TargetInfo : MonoBehaviour
         nextInfoUpdate = Time.time + targetInfoUpdateFreq;
         int distance = (int)Vector3.Distance(player.transform.position, locked.transform.position);
         int speed = (int)(locked.Velocity.magnitude * MetresPerSecondToKmh);
-        target.text = $"TARGET\n{distance:D4} m\n{speed:D4} km/h\n";
+        string title = string.IsNullOrEmpty(locked.DisplayName) ? "TARGET" : locked.DisplayName;
+        target.text = $"{title}\n{distance:D4} m\n{speed:D4} km/h\n";
     }
 
     void UpdateMissileLock()

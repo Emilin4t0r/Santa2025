@@ -43,7 +43,8 @@ public class PilotInput : MonoBehaviour
     public IPilotInputSource Source { get; set; } = new LocalPilotInput();
     public PilotInputFrame Current { get; private set; }
 
-    void Update() => Current = Source == null || GameSession.IsPaused ? default : Source.ReadFrame();
+    // The pause menu only stops the pilot on this computer
+    void Update() => Current = Source == null || (GameSession.IsPaused && Source is LocalPilotInput) ? default : Source.ReadFrame();
 
     void OnDisable() => Current = default;
 }

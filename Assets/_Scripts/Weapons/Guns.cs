@@ -26,6 +26,7 @@ public class Guns : WeaponSystem
     GunStats Gun => (GunStats)Stats;
 
     public override bool IsGun => true;
+    public bool IsFiring => firing;
     public float MuzzleSpeed => Gun.muzzleSpeed;
 
     /// <summary>
@@ -143,7 +144,8 @@ public class Guns : WeaponSystem
             bullet.Fire(Owner.Combatant, Gun, direction, Owner.LockedTarget);
 
             if (Random.value < FlashChance) StartCoroutine(barrel.Flash(Gun.muzzleFlashScale, FlashDuration));
-            Ammo--;
+            // Copies fire for as long as the original does, and never run dry on their own
+            if (Owner.IsLocal) Ammo--;
         }
     }
 
@@ -163,14 +165,14 @@ public class Guns : WeaponSystem
             // Not every caliber has a start sound
             string start = caliberForAudio + "_start";
             if (SoundLibrary.TryGetClip(start, out _))
-                SoundSpawner.SpawnSound(transform.position, shootSoundParent, start, 0, 0.1f, Gun.shootVolume);
-            loopSound = SoundSpawner.SpawnSoundLoop(transform.position, shootSoundParent, caliberForAudio + "_loop", 0, Gun.shootVolume);
+                SoundSpawner.SpawnSound(transform.position, shootSoundParent, start, Owner.SoundBlend, 0.1f, Gun.shootVolume);
+            loopSound = SoundSpawner.SpawnSoundLoop(transform.position, shootSoundParent, caliberForAudio + "_loop", Owner.SoundBlend, Gun.shootVolume);
         }
         else
         {
             SoundSpawner.EndLoop(ref loopSound);
             if (gameObject.activeInHierarchy)
-                SoundSpawner.SpawnSound(transform.position, transform, caliberForAudio + "_tail", 0, 0);
+                SoundSpawner.SpawnSound(transform.position, transform, caliberForAudio + "_tail", Owner.SoundBlend, 0);
         }
     }
 }

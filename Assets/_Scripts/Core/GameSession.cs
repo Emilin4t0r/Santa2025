@@ -12,6 +12,16 @@ public static class GameSession
     /// <summary>Score of the local player in the current or most recently finished match.</summary>
     public static float LastScore { get; set; }
 
+    /// <summary>How the other players see the local one.</summary>
+    public static string PlayerName
+    {
+        get => Settings.PlayerName;
+        set => Settings.PlayerName = value;
+    }
+
+    /// <summary>Final ranking of the most recent online match, best first. Null after a single player match.</summary>
+    public static PlayerResult[] OnlineResults { get; set; }
+
     /// <summary>True once the intro has been seen, so returning to the menu skips it.</summary>
     public static bool SkipIntro { get; set; }
 
@@ -23,6 +33,7 @@ public static class GameSession
     {
         Loadout = null;
         LastScore = 0;
+        OnlineResults = null;
         SkipIntro = false;
         IsPaused = false;
     }

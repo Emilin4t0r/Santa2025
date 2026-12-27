@@ -15,6 +15,8 @@ public class JetExhaust : MonoBehaviour
     {
         controller = GetComponentInParent<AirplaneController>();
         baseVolume = flyingSound.volume;
+        var player = GetComponentInParent<PlayerAircraft>();
+        if (player != null && !player.IsLocal) flyingSound.spatialBlend = 1;
     }
 
     void FixedUpdate()

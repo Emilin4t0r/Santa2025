@@ -1,4 +1,6 @@
+using System;
 using UnityEngine;
+using Random = UnityEngine.Random;
 
 /// <summary>
 /// Common flight of all missiles: drops from the rail, arms, then flies along its nose.
@@ -19,9 +21,15 @@ public abstract class MissileBase : MonoBehaviour
 
     Rigidbody body;
     Combatant target;
-    int targetLife;
+    int targetLife, targetDecoys;
     float age, launchSpeed, thrust;
     bool exploded;
+
+    /// <summary>Raised once, with the position.</summary>
+    public event Action<Vector3> Exploded;
+
+    /// <summary>Repeats a missile of another computer. Doesn't go off at its target, because only the original knows when.</summary>
+    public bool IsCopy { get; set; }
 
     /// <summary>Set when it is mounted.</summary>
     public MissileStats Stats { get; set; }
@@ -30,14 +38,15 @@ public abstract class MissileBase : MonoBehaviour
     protected float Speed => Mathf.Clamp(thrust + launchSpeed, MinSpeed, Stats.maxSpeed);
     protected Vector3 Velocity => body.linearVelocity;
 
-    /// <summary>Null as soon as the target was shot down, even if it has respawned since.</summary>
+    /// <summary>Null as soon as the target was shot down, even if it has respawned since, or dropped flares.</summary>
     protected Combatant Target
     {
-        get => target != null && target.IsAlive && target.Life == targetLife ? target : null;
+        get => target != null && target.IsAlive && target.Life == targetLife && target.Decoys == targetDecoys ? target : null;
         set
         {
             target = value;
             targetLife = value != null ? value.Life : 0;
+            targetDecoys = value != null ? value.Decoys : 0;
         }
     }
 
@@ -111,8 +120,15 @@ public abstract class MissileBase : MonoBehaviour
 
     protected void Detonate()
     {
-        if (exploded) return;
+        // If the original's aircraft is gone, nobody will tell the copy to explode
+        if (exploded || (IsCopy && Owner != null)) return;
         AreaDamage.Apply(transform.position, Stats.damageRadius, Owner, _ => Random.Range(Stats.damageRange.x, Stats.damageRange.y));
+        Explode();
+    }
+
+    public void ExplodeAt(Vector3 position)
+    {
+        transform.position = position;
         Explode();
     }
 
@@ -120,6 +136,7 @@ public abstract class MissileBase : MonoBehaviour
     {
         if (exploded) return;
         exploded = true;
+        Exploded?.Invoke(transform.position);
         var effect = Instantiate(explosion, transform.position, Quaternion.identity);
         effect.transform.localScale *= Stats.explosionEffectSize * Random.Range(0.8f, 1.2f);
         Destroy(effect, EffectLifetime);

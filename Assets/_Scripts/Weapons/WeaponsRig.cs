@@ -17,11 +17,14 @@ public class WeaponsRig : MonoBehaviour
 
     public WeaponCatalog Catalog => catalog;
     public IReadOnlyList<Hardpoint> Hardpoints => hardpoints ??= GetComponentsInChildren<Hardpoint>(true);
-    IReadOnlyList<WeaponSystem> Systems => systems ??= GetComponentsInChildren<WeaponSystem>(true);
+    /// <summary>One for every group, in the same order on every aircraft.</summary>
+    public IReadOnlyList<WeaponSystem> Systems => systems ??= GetComponentsInChildren<WeaponSystem>(true);
 
     /// <summary>Selectable systems that had at least one weapon at the start of the match, in HUD order.</summary>
     public IReadOnlyList<WeaponSystem> Available => available;
     public WeaponSystem Current { get; private set; }
+    /// <summary>Position of Current in Available, or -1.</summary>
+    public int CurrentIndex => available.IndexOf(Current);
     public Countermeasures Countermeasures { get; private set; }
 
     public event Action<WeaponSystem> CurrentChanged;
@@ -86,6 +89,12 @@ public class WeaponsRig : MonoBehaviour
         }
         if (input.WeaponSlot >= 0 && input.WeaponSlot < available.Count)
             Select(input.WeaponSlot);
+    }
+
+    /// <summary>For copies, which select what their original has selected.</summary>
+    public void SelectSilently(int index)
+    {
+        if (index >= 0 && index < available.Count && available[index] != Current) Select(index, silent: true);
     }
 
     void Select(int index, bool silent = false)

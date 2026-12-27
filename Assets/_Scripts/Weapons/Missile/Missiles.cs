@@ -87,10 +87,18 @@ public class Missiles : WeaponSystem
     {
         var missile = missiles[0];
         missiles.RemoveAt(0);
-        missile.Launch(Owner.Combatant, LockTarget);
+        LaunchMissile(missile, LockTarget);
         Ammo = missiles.Count;
         SetState(LockState.None);
         Owner.ShakeCamera(Guided.launchShake);
+    }
+
+    public override void LaunchCopy(int number, Combatant target)
+    {
+        if (missiles.Count == 0) return;
+        var missile = missiles[0];
+        missiles.RemoveAt(0);
+        LaunchMissileCopy(missile, number, target);
     }
 
     void SetState(LockState state, Combatant target = null)

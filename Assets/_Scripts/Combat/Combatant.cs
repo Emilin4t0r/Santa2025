@@ -24,10 +24,19 @@ public class Combatant : MonoBehaviour
     public bool IsAlive => isActiveAndEnabled && !Health.IsDead;
     /// <summary>Goes up on every respawn. Lets a missile notice that its target is a new life.</summary>
     public int Life { get; private set; }
+    /// <summary>Goes up with every decoy. Lets a missile notice that it was fooled.</summary>
+    public int Decoys { get; private set; }
+    /// <summary>False for copies of somebody who is flown on another computer.</summary>
+    public bool IsControlledHere { get; set; } = true;
+    /// <summary>Name of the pilot. Empty in single player.</summary>
+    public string DisplayName { get; set; } = "";
     public float RespawnedAt { get; private set; } = float.NegativeInfinity;
     public float Score { get; private set; }
 
-    /// <summary>Measured from the position, because AI aircraft are not moved by their rigidbody.</summary>
+    /// <summary>
+    /// Measured from the position, because AI aircraft are not moved by their rigidbody.
+    /// For copies it comes from the computer that flies the original.
+    /// </summary>
     public Vector3 Velocity { get; private set; }
 
     /// <summary>Everyone who currently has this combatant as their Target.</summary>
@@ -39,6 +48,8 @@ public class Combatant : MonoBehaviour
     public event Action GunThreatsChanged;
     /// <summary>Somebody started shooting at this combatant.</summary>
     public event Action<Combatant> FiredUpon;
+    /// <summary>Starts a new life at another place.</summary>
+    public event Action Respawned;
     /// <summary>The current target dropped countermeasures.</summary>
     public event Action Decoyed;
 
@@ -76,9 +87,13 @@ public class Combatant : MonoBehaviour
 
     void FixedUpdate()
     {
+        if (!IsControlledHere) return;
         Velocity = (transform.position - lastPosition) / Time.fixedDeltaTime;
         lastPosition = transform.position;
     }
+
+    /// <summary>For copies, which only move when an update arrives and can't be measured.</summary>
+    public void SetCopiedVelocity(Vector3 velocity) => Velocity = velocity;
 
     public void AddScore(float amount)
     {
@@ -99,20 +114,30 @@ public class Combatant : MonoBehaviour
     /// <summary>Shakes off everyone who is hunting this combatant.</summary>
     public void DropDecoy()
     {
+        Decoys++;
         // Attackers let go of their target in response, which changes the list
         foreach (var attacker in attackers.ToArray())
             attacker.Decoyed?.Invoke();
     }
 
-    /// <summary>Starts a new life with full health at the given place.</summary>
+    /// <summary>Starts a new life with full health at the given place. Copies follow the original there.</summary>
     public void Respawn(Vector3 position, Quaternion rotation)
     {
-        transform.SetPositionAndRotation(position, rotation);
+        if (IsControlledHere) transform.SetPositionAndRotation(position, rotation);
         lastPosition = position;
         Velocity = Vector3.zero;
         Life++;
         RespawnedAt = Time.time;
         Health.Restore();
+        Respawned?.Invoke();
+    }
+
+    /// <summary>Takes over what happened so far. For copies that appear later than the original.</summary>
+    public void CatchUp(int life, float health, float score)
+    {
+        Life = life;
+        Health.CopyFrom(health);
+        AddScore(score - Score);
     }
 
     /// <summary>Closest living combatant to a point, or null.</summary>

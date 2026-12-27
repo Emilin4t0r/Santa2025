@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-/// <summary>Pause menu. Freezes time, which is only possible while everybody plays on one computer.</summary>
+/// <summary>Pause menu. Freezes time, except online: there the match goes on and only the controls stop.</summary>
 public class SettingsToggler : MonoBehaviour
 {
     public GameObject settingsMenu;
@@ -26,12 +26,18 @@ public class SettingsToggler : MonoBehaviour
         GameSession.SkipIntro = true;
         SetPaused(false);
         ShowCursor(true);
+        if (OnlineSession.IsActive)
+        {
+            OnlineSession.Leave();
+            return;
+        }
         SceneManager.LoadScene(GameScenes.MainMenu);
     }
 
     static void SetPaused(bool paused)
     {
         GameSession.IsPaused = paused;
+        if (paused && OnlineSession.IsActive) return;
         Time.timeScale = paused ? 0 : 1;
         AudioListener.pause = paused;
     }

@@ -26,8 +26,11 @@ public class Countermeasures : WeaponSystem
         else if (Time.time > nextTimeToFire) Launch();
     }
 
+    public override void LaunchCopy(int number, Combatant target) => Launch();
+
     void Launch()
     {
+        if (flares.Count == 0) return;
         var stats = (FlareStats)Stats;
         nextTimeToFire = Time.time + stats.fireRate;
         Instantiate(launchParticle, flares[0].transform.position, Quaternion.identity);
@@ -40,10 +43,11 @@ public class Countermeasures : WeaponSystem
             flare.TurnOn(stats.launchForce);
             Destroy(flare.gameObject, stats.flareLifetime);
             Owner.ShakeCamera(stats.launchShake);
-            SoundSpawner.SpawnSound(transform.position, transform, Sfx.Flares, 0.2f, 0.6f);
+            SoundSpawner.SpawnSound(transform.position, transform, Sfx.Flares, Mathf.Max(0.2f, Owner.SoundBlend), 0.6f);
         }
 
         Ammo = flares.Count;
         Owner.Combatant.DropDecoy();
+        ReportLaunch();
     }
 }

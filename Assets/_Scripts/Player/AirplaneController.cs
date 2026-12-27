@@ -36,8 +36,6 @@ public class AirplaneController : MonoBehaviour
 
     void Update()
     {
-        if (GameSession.IsPaused) return;
-
         var frame = input.Current;
         Pitch = frame.Pitch;
         Yaw = frame.Yaw;

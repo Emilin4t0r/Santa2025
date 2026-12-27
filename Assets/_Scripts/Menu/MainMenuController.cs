@@ -11,6 +11,9 @@ public class MainMenuController : MonoBehaviour
     [SerializeField] GameObject baseMenu;
     [SerializeField] LoadoutMenu loadoutMenu;
     [SerializeField] MenuTurntable turntable;
+    [SerializeField] LobbyMenu lobby;
+    [Tooltip("Starts a single player match from the hangar.")]
+    [SerializeField] GameObject startButton;
     public Image title, introBlackScreen;
     public GameObject settingsMenu, tutorial, noWeaponsWarning;
     public FadeBlack tutorialBlack;
@@ -44,6 +47,8 @@ public class MainMenuController : MonoBehaviour
         bool showLoadout = baseMenu.activeSelf;
         baseMenu.SetActive(!showLoadout);
         loadoutMenu.gameObject.SetActive(showLoadout);
+        startButton.SetActive(!OnlineSession.IsActive);
+        if (!showLoadout && OnlineSession.IsActive) lobby.Open();
     }
 
     public void ToggleSettingsMenu() => settingsMenu.SetActive(!settingsMenu.activeSelf);

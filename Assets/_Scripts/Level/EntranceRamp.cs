@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 
 public class EntranceRamp : MonoBehaviour
@@ -9,9 +10,13 @@ public class EntranceRamp : MonoBehaviour
     public float gateOpenSpeed;
     public Transform gatePivot;
 
-    float openTime;
+    float openTime = float.PositiveInfinity;
 
-    void Start() => openTime = Time.time + timeBeforeGateOpen;
+    IEnumerator Start()
+    {
+        yield return MatchController.WaitForBegin();
+        openTime = Time.time + timeBeforeGateOpen;
+    }
 
     void Update()
     {

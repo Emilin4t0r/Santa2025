@@ -11,14 +11,15 @@ using UnityEngine;
 public class PlayerAircraft : MonoBehaviour
 {
     const float TerrainWarningInterval = 2f;
+    const float WreckLifetime = 10f;
 
     /// <summary>The aircraft flown on this computer. Null before it spawns and after it dies.</summary>
     public static PlayerAircraft Local { get; private set; }
 
-    [Tooltip("Flown on this computer: has camera shake, sound warnings and a score that counts here.")]
-    [SerializeField] bool isLocal = true;
     [Tooltip("Death scene that replaces the aircraft.")]
     [SerializeField] GameObject plrDeathPrefab;
+    [Tooltip("What the other players see instead. It has no camera.")]
+    [SerializeField] GameObject copyDeathPrefab;
 
     [Header("Terrain warning")]
     [SerializeField] float terrainWarningDist;
@@ -34,7 +35,10 @@ public class PlayerAircraft : MonoBehaviour
     AudioSource engineLoop;
     float nextTerrainWarning;
 
-    public bool IsLocal => isLocal;
+    /// <summary>Flown on this computer: has camera shake, sound warnings and a score that counts here.</summary>
+    public bool IsLocal { get; private set; }
+    /// <summary>2D for the own aircraft, 3D for those of other players.</summary>
+    public float SoundBlend => IsLocal ? 0 : 1;
     /// <summary>False during the countdown: no engine, no controls and no weapons.</summary>
     public bool HasPower { get; private set; }
 
@@ -47,8 +51,8 @@ public class PlayerAircraft : MonoBehaviour
     public HUD Hud { get; private set; }
     BracketController bracket;
 
-    /// <summary>Who the radar bracket is locked on, or null.</summary>
-    public Combatant LockedTarget => bracket != null ? bracket.LockedTarget : null;
+    /// <summary>Who the radar bracket is locked on, or null. Copies have no radar, but know the target of the original.</summary>
+    public Combatant LockedTarget => !IsLocal ? Combatant.Target : bracket != null ? bracket.LockedTarget : null;
 
     void Awake()
     {
@@ -68,14 +72,29 @@ public class PlayerAircraft : MonoBehaviour
         physics.enabled = false;
         engineLoop.Stop();
 
-        if (isLocal)
+        // Online it is not known yet who flies this. NetworkAircraft calls Initialize then.
+        if (!TryGetComponent(out NetworkAircraft _)) Initialize(true, GameSession.Loadout);
+    }
+
+    /// <param name="local">Whether it is flown on this computer.</param>
+    /// <param name="loadout">Null or without weapons takes the default one, for example when the scene was started directly in the editor.</param>
+    public void Initialize(bool local, Loadout loadout)
+    {
+        IsLocal = local;
+        if (local)
         {
             Local = this;
             GameSession.LastScore = 0;
             Combatant.ScoreChanged += score => GameSession.LastScore = score;
-            // Nothing picked means the scene was started directly in the editor
-            Weapons.Equip(GameSession.Loadout ?? DefaultLoadout());
         }
+        else
+        {
+            // Moved by the network
+            Body.isKinematic = true;
+            Body.interpolation = RigidbodyInterpolation.None;
+            engineLoop.spatialBlend = 1;
+        }
+        Weapons.Equip(loadout != null && loadout.HasOffensiveWeapon(Weapons.Catalog) ? loadout : DefaultLoadout());
         Weapons.Arm(this);
         Combatant.Health.Damaged += OnDamaged;
         Combatant.Health.Died += OnDied;
@@ -83,7 +102,7 @@ public class PlayerAircraft : MonoBehaviour
 
     void Start()
     {
-        SoundSpawner.SpawnSound(transform.position, transform, Sfx.JetIgnition, 0, 0, 0.3f);
+        SoundSpawner.SpawnSound(transform.position, transform, Sfx.JetIgnition, SoundBlend, 0, 0.3f);
 
         var match = MatchController.Instance;
         if (match == null || match.State == MatchState.Running) PowerUp();
@@ -105,12 +124,14 @@ public class PlayerAircraft : MonoBehaviour
     {
         if (HasPower) return;
         HasPower = true;
-        Controller.enabled = true;
-        physics.enabled = true;
         Controller.thrustPercent = 1;
         engineLoop.Play();
+        if (!IsLocal) return;
+
+        Controller.enabled = true;
+        physics.enabled = true;
         ShakeCamera(5, 15, 2.5f);
-        if (isLocal) TooltipSpawner.Show(Tooltip.Throttle);
+        TooltipSpawner.Show(Tooltip.Throttle);
         StartCoroutine(LaunchBoost());
     }
 
@@ -134,7 +155,7 @@ public class PlayerAircraft : MonoBehaviour
 
     void FixedUpdate()
     {
-        if (isLocal) WarnAboutTerrain();
+        if (IsLocal) WarnAboutTerrain();
     }
 
     void WarnAboutTerrain()
@@ -159,16 +180,22 @@ public class PlayerAircraft : MonoBehaviour
     public void ShakeCamera(float magnitude, float roughness, float fadeOutTime)
     {
         var shaker = EZCameraShake.CameraShaker.Instance;
-        if (isLocal && shaker != null) shaker.ShakeOnce(magnitude, roughness, 0, fadeOutTime);
+        if (IsLocal && shaker != null) shaker.ShakeOnce(magnitude, roughness, 0, fadeOutTime);
     }
 
     void OnDamaged(DamageInfo info) => ShakeCamera(2.5f, 10, 0.3f);
 
     void OnDied(DamageInfo info)
     {
-        Instantiate(plrDeathPrefab, transform.position, Quaternion.identity);
+        if (IsLocal) Instantiate(plrDeathPrefab, transform.position, Quaternion.identity);
+        else
+        {
+            Destroy(Instantiate(copyDeathPrefab, transform.position, transform.rotation), WreckLifetime);
+            SoundSpawner.SpawnSound(transform.position, null, Sfx.EnemyExplode, 1, 0.1f, 1f);
+            Helpers.ExplosionSound(transform.position);
+        }
         if (MatchController.Instance != null) MatchController.Instance.OnPlayerDied(this);
-        Destroy(gameObject);
+        else Destroy(gameObject);
     }
 
     /// <summary>The first weapon that fits on every hardpoint.</summary>

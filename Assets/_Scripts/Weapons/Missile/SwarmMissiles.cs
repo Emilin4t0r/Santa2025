@@ -14,6 +14,14 @@ public class SwarmMissiles : WeaponSystem
         Ammo = missiles.Count;
     }
 
+    public override void LaunchCopy(int number, Combatant target)
+    {
+        if (missiles.Count == 0) return;
+        var missile = missiles[0];
+        missiles.RemoveAt(0);
+        LaunchMissileCopy(missile, number, target);
+    }
+
     void Update()
     {
         if (!CanOperate || !IsSelected) return;
@@ -29,7 +37,7 @@ public class SwarmMissiles : WeaponSystem
             nextTimeToFire = Time.time + stats.fireRate;
             var missile = missiles[0];
             missiles.RemoveAt(0);
-            missile.Launch(Owner.Combatant, null);
+            LaunchMissile(missile, null);
             Ammo = missiles.Count;
             Owner.ShakeCamera(stats.launchShake);
         }

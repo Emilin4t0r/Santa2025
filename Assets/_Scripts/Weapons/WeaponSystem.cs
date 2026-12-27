@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
@@ -30,8 +31,17 @@ public abstract class WeaponSystem : MonoBehaviour
     }
 
     public event Action<int> AmmoChanged;
+    /// <summary>Something left the aircraft: its number, and the target or null. Not for bullets.</summary>
+    public event Action<int, Combatant> Launched;
+    /// <summary>A missile with that number exploded there.</summary>
+    public event Action<int, Vector3> Exploded;
 
-    protected bool CanOperate => Owner != null && Owner.HasPower && !GameSession.IsPaused;
+    // Copies of missiles that are flying, by number
+    readonly Dictionary<int, MissileBase> copies = new();
+    int launches;
+
+    // The pause menu only stops the pilot on this computer
+    protected bool CanOperate => Owner != null && Owner.HasPower && !(GameSession.IsPaused && Owner.IsLocal);
 
     public void Initialize(PlayerAircraft owner)
     {
@@ -50,6 +60,33 @@ public abstract class WeaponSystem : MonoBehaviour
     }
 
     protected virtual void OnDeselected() { }
+
+    /// <summary>Repeats a launch by the original of this aircraft, which is on another computer.</summary>
+    public virtual void LaunchCopy(int number, Combatant target) { }
+
+    /// <summary>Where the original exploded. The copy may have ended up a little off, or already be gone.</summary>
+    public void ExplodeCopy(int number, Vector3 position)
+    {
+        if (copies.Remove(number, out var missile) && missile != null) missile.ExplodeAt(position);
+    }
+
+    protected void ReportLaunch(Combatant target = null) => Launched?.Invoke(launches++, target);
+
+    /// <summary>Launches a missile and tells the other computers about it, and later where it exploded.</summary>
+    protected void LaunchMissile(MissileBase missile, Combatant target)
+    {
+        int number = launches;
+        missile.Exploded += position => Exploded?.Invoke(number, position);
+        missile.Launch(Owner.Combatant, target);
+        ReportLaunch(target);
+    }
+
+    protected void LaunchMissileCopy(MissileBase missile, int number, Combatant target)
+    {
+        copies[number] = missile;
+        missile.IsCopy = true;
+        missile.Launch(Owner.Combatant, target);
+    }
 
     protected void PlayEmptyClick() =>
         SoundSpawner.SpawnSound(transform.position, transform, Sfx.EmptyWeapon, 0, 0);

@@ -1,6 +1,8 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using Random = UnityEngine.Random;
 
 /// <summary>Guns, visuals and dying of an AI aircraft. See EnemyPilot for how it flies.</summary>
 [RequireComponent(typeof(Combatant), typeof(EnemyPilot))]
@@ -34,6 +36,8 @@ public class EnemyAircraft : MonoBehaviour
     bool hadTargetInRange;
 
     public EnemyGunStats GunStats => gunStats;
+    /// <summary>Started firing this many shots.</summary>
+    public event Action<int> BurstStarted;
 
     void Awake()
     {
@@ -52,14 +56,26 @@ public class EnemyAircraft : MonoBehaviour
             nextShootTime = Time.time + Random.Range(gunStats.reactionTime.x, gunStats.reactionTime.y);
         hadTargetInRange = inRange;
 
-        if (inRange && burst == null && Time.time > nextShootTime)
+        // Copies fire when the original does
+        if (self.IsControlledHere && inRange && burst == null && Time.time > nextShootTime)
         {
             nextShootTime = Time.time + Random.Range(gunStats.burstPause.x, gunStats.burstPause.y);
-            burst = StartCoroutine(FireBurst(Random.Range((int)gunStats.shotsPerBurst.x, (int)gunStats.shotsPerBurst.y)));
+            StartBurst(Random.Range((int)gunStats.shotsPerBurst.x, (int)gunStats.shotsPerBurst.y));
         }
 
         float roll = Mathf.LerpAngle(aircraftVisual.localEulerAngles.z, pilot.TurnAmount * visualRollAmt, Time.deltaTime * RollSpeed);
         aircraftVisual.localEulerAngles = new Vector3(0f, 0f, roll);
+    }
+
+    public void StartBurst(int shots)
+    {
+        if (burst != null)
+        {
+            StopCoroutine(burst);
+            SoundSpawner.EndLoop(ref shootLoop);
+        }
+        burst = StartCoroutine(FireBurst(shots));
+        BurstStarted?.Invoke(shots);
     }
 
     IEnumerator FireBurst(int shots)

@@ -12,8 +12,8 @@ public class Missile : MissileBase
 
     protected override void OnLaunched()
     {
-        SoundSpawner.SpawnSound(transform.position, transform, launchSound, 0, 0.1f, Guided.launchSoundVolume);
         launcher = Owner.GetComponent<PlayerAircraft>();
+        SoundSpawner.SpawnSound(transform.position, transform, launchSound, launcher != null ? launcher.SoundBlend : 1, 0.1f, Guided.launchSoundVolume);
         Invoke(nameof(ActivateThrusters), Guided.activateThrustersDelay);
     }
 

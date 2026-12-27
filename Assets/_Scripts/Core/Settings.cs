@@ -9,6 +9,15 @@ public static class Settings
     const string TooltipsKey = "settings.showTooltips";
     const string GraphicsKey = "settings.graphicsPreset";
 
+    const string PlayerNameKey = "settings.playerName";
+
+    /// <summary>Shown to other players online.</summary>
+    public static string PlayerName
+    {
+        get => PlayerPrefs.GetString(PlayerNameKey, "SANTA");
+        set => PlayerPrefs.SetString(PlayerNameKey, value);
+    }
+
     /// <summary>0..1</summary>
     public static float AudioVolume
     {

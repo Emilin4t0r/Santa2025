@@ -69,14 +69,14 @@ public class EnemyPilot : MonoBehaviour
         escapeTimer = 0;
         lastDisengageTime = float.NegativeInfinity;
         lastYaw = transform.localEulerAngles.y;
-        PickTarget();
+        if (self.IsControlledHere) PickTarget();
     }
 
     /// <summary>Lets go of the target and flies away from it. Does nothing without a target.</summary>
     public void BreakOff()
     {
         var target = self.Target;
-        if (target == null) return;
+        if (target == null || !self.IsControlledHere) return;
 
         breakOffPosition = target.transform.position;
         breakOffDistance = Vector3.Distance(transform.position, breakOffPosition);
@@ -89,6 +89,14 @@ public class EnemyPilot : MonoBehaviour
     }
 
     void FixedUpdate()
+    {
+        if (self.IsControlledHere) Fly();
+        float yaw = transform.localEulerAngles.y;
+        TurnAmount = Mathf.DeltaAngle(yaw, lastYaw);
+        lastYaw = yaw;
+    }
+
+    void Fly()
     {
         LookForObstacles();
         if (escapeTimer > 0f) Escape();
@@ -104,10 +112,6 @@ public class EnemyPilot : MonoBehaviour
         // Flight is scripted, so hits must not push it off course
         body.linearVelocity = body.angularVelocity = Vector3.zero;
         transform.position += transform.forward * (speed * Time.fixedDeltaTime);
-
-        float yaw = transform.localEulerAngles.y;
-        TurnAmount = Mathf.DeltaAngle(yaw, lastYaw);
-        lastYaw = yaw;
     }
 
     void UpdateSpeed()
