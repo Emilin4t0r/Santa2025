@@ -6,7 +6,7 @@ public class HUDTurnOn : MonoBehaviour
 {
     const string BootState = "HUDTurnOn";
 
-    public Image mainHudMask;
+    public Graphic mainHudMask;
     public GameObject loadHUD;
 
     Animator animator;

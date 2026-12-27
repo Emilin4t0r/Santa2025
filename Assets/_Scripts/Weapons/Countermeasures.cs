@@ -4,12 +4,6 @@ using UnityEngine;
 /// <summary>Flares. Always ready, no matter which weapon is selected.</summary>
 public class Countermeasures : WeaponSystem
 {
-    const int FlaresPerLaunch = 2;
-    const float FlareLifetime = 10f;
-
-    [Tooltip("Seconds between launches.")]
-    public float fireRate;
-    public float launchForce = 10;
     public GameObject launchParticle;
 
     readonly List<Flare> flares = new();
@@ -34,17 +28,18 @@ public class Countermeasures : WeaponSystem
 
     void Launch()
     {
-        nextTimeToFire = Time.time + fireRate;
+        var stats = (FlareStats)Stats;
+        nextTimeToFire = Time.time + stats.fireRate;
         Instantiate(launchParticle, flares[0].transform.position, Quaternion.identity);
 
-        for (int i = 0; i < FlaresPerLaunch && flares.Count > 0; i++)
+        for (int i = 0; i < stats.flaresPerLaunch && flares.Count > 0; i++)
         {
             var flare = flares[0];
             flares.RemoveAt(0);
             flare.transform.SetParent(null);
-            flare.TurnOn(launchForce);
-            Destroy(flare.gameObject, FlareLifetime);
-            Owner.ShakeCamera(0.4f, 15, 0.5f);
+            flare.TurnOn(stats.launchForce);
+            Destroy(flare.gameObject, stats.flareLifetime);
+            Owner.ShakeCamera(stats.launchShake);
             SoundSpawner.SpawnSound(transform.position, transform, Sfx.Flares, 0.2f, 0.6f);
         }
 

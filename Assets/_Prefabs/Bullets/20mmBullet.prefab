@@ -253,9 +253,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   bulletHit: {fileID: 7070465220517492653, guid: 7e00a1561d1f84b4fbd07b48d2874e7c, type: 3}
   altBulletHit: {fileID: 3020074479479517078, guid: e805d967a77817d468643925f2e4e815, type: 3}
-  damage: 5
-  damageSpread: 0
-  doRandomRicochets: 1
   hitSoundName: 20mm_hit
   soundOnlyOnCombatants: 1
   hitSoundPitchSpread: 0.5

@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4b9ec053a65f2cd76c0ae0d3d2416fa1, type: 3}
+  m_Name: Swarm Missile
+  m_EditorClassIdentifier: 
+  thrust: 180
+  acceleration: 45
+  maxSpeed: 650
+  turnSpeed: 150
+  lifeTime: 7
+  armingDelay: 0.4
+  damageRange: {x: 4, y: 10}
+  damageRadius: 25
+  explosionEffectSize: 4
+  visualRotationSpeed: 3000
+  visualSizeOnLaunch: 3
+  deviationMagnitude: 0.1
+  deviationFrequency: 0.01
+  wanderCone: 15
+  straightness: 0.05
+  homingDeviation: 0.04
+  finalApproach: 200
+  fuseRadius: 8
+  scanInterval: 0.1
+  seekerRange: 200
+  seekerHalfAngle: 30
+  launchShake:
+    magnitude: 0.4
+    roughness: 15
+    fadeOut: 0.5
+  fireRate: 0.075

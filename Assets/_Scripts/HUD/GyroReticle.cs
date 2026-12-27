@@ -1,31 +1,31 @@
 using UnityEngine;
 
-/// <summary>Shows where the aircraft is really going, as opposed to where it points.</summary>
+/// <summary>Shows where the aircraft is going, as opposed to where it points.</summary>
 public class GyroReticle : MonoBehaviour
 {
-    const float MinSpeed = 0.05f;
-
-    [Tooltip("How far ahead the reticle is projected.")]
-    public float aimDistance = 100f;
-    [Tooltip("Share of the way covered per physics step.")]
-    public float reticleLagSmoothing = 0.1f;
+    [Tooltip("The aircraft always flies this many degrees above its nose. Taken off, so the marker is in the middle in straight flight.")]
+    [SerializeField] float straightFlightAngle = 3f;
+    [Tooltip("How fast the marker follows. Higher is faster.")]
+    [SerializeField] float followSpeed = 5f;
+    [Tooltip("In m/s. The marker stays in the middle below the first speed, and works fully from the second.")]
+    [SerializeField] Vector2 speedRange = new(40, 80);
 
     PlayerAircraft player;
-    Vector2 position;
+    // Relative to the aircraft
+    Vector3 direction = Vector3.forward;
 
-    void Start()
+    void Start() => player = GetComponentInParent<PlayerAircraft>();
+
+    void LateUpdate()
     {
-        player = GetComponentInParent<PlayerAircraft>();
-        position = transform.localPosition;
-    }
+        var target = Vector3.forward;
+        Vector3 velocity = player.transform.InverseTransformDirection(player.Body.linearVelocity);
+        float share = Mathf.InverseLerp(speedRange.x, speedRange.y, velocity.magnitude);
+        if (share > 0)
+            target = Vector3.Slerp(target, Quaternion.Euler(straightFlightAngle, 0, 0) * velocity.normalized, share);
 
-    void FixedUpdate()
-    {
-        Vector3 velocity = player.Body.linearVelocity;
-        if (velocity.magnitude < MinSpeed) return;
-        if (!player.Hud.TryProject(player.transform.position + velocity.normalized * aimDistance, out var target)) return;
-
-        position = Vector2.Lerp(position, target, reticleLagSmoothing);
-        transform.localPosition = position + new Vector2(0, HUD.VerticalOffset);
+        direction = Vector3.Slerp(direction, target, 1 - Mathf.Exp(-followSpeed * Time.deltaTime));
+        if (player.Hud.TryProjectDirection(player.transform.TransformDirection(direction), out var position))
+            player.Hud.Place(transform, position);
     }
 }

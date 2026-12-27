@@ -11,10 +11,13 @@ public class BracketController : MonoBehaviour
     public float bracketFollowSpeed;
     [Tooltip("Seconds to acquire a lock.")]
     public float lockTime;
+    [Tooltip("Style of the bracket while it is on a target.")]
+    [SerializeField] HUDStyle targetStyle;
 
     PlayerAircraft player;
     Targeter targeter;
     BracketHealth healthBar;
+    HUDGraphic graphic;
     Combatant locked;
     bool acquiring;
 
@@ -24,6 +27,7 @@ public class BracketController : MonoBehaviour
     void Awake()
     {
         player = GetComponentInParent<PlayerAircraft>();
+        graphic = GetComponent<HUDGraphic>();
         healthBar = GetComponentInChildren<BracketHealth>(true);
         healthBar.gameObject.SetActive(false);
     }
@@ -35,6 +39,7 @@ public class BracketController : MonoBehaviour
         if (player.Hud.hudMode == HUD.HUDMode.AirToGround)
         {
             MoveTo(gtgReticle, HUD.VerticalOffset);
+            graphic.Style = null;
             return;
         }
 
@@ -46,6 +51,7 @@ public class BracketController : MonoBehaviour
         var tracker = player.Radar.GetTracker(locked);
         if (tracker != null) MoveTo(tracker.transform, HUD.VerticalOffset);
         else MoveTo(radarTrackerParent, 0);
+        graphic.Style = tracker != null ? targetStyle : null;
     }
 
     void MoveTo(Transform reticle, float offset)

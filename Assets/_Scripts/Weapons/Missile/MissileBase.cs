@@ -10,39 +10,24 @@ public abstract class MissileBase : MonoBehaviour
     const float MinSpeed = 10f;
     const float EffectLifetime = 7f;
 
-    [Header("Flight")]
-    public float thrust;
-    public float acceleration;
-    public float maxSpeed;
-    [Tooltip("Degrees per second.")]
-    public float turnSpeed;
-    public float lifeTime = 5;
-    [Tooltip("Seconds of falling before it starts to fly and steer.")]
-    public float armingDelay = 0.7f;
-
-    [Header("Damage")]
-    public Vector2 damageRange;
-    public float damageRadius;
-
     [Header("Visuals")]
     [Tooltip("The part of the model that spins.")]
     public GameObject rotator;
-    public float visualRotationSpeed;
-    public float visualSizeOnLaunch = 1;
     public GameObject pointLight;
     public GameObject finsToHide;
     public GameObject explosion;
-    public float explosionEffectSize = 0.5f;
 
     Rigidbody body;
     Combatant target;
     int targetLife;
-    float age, launchSpeed;
+    float age, launchSpeed, thrust;
     bool exploded;
 
+    /// <summary>Set when it is mounted.</summary>
+    public MissileStats Stats { get; set; }
     protected Combatant Owner { get; private set; }
-    protected bool IsArmed => age >= armingDelay;
-    protected float Speed => Mathf.Clamp(thrust + launchSpeed, MinSpeed, maxSpeed);
+    protected bool IsArmed => age >= Stats.armingDelay;
+    protected float Speed => Mathf.Clamp(thrust + launchSpeed, MinSpeed, Stats.maxSpeed);
     protected Vector3 Velocity => body.linearVelocity;
 
     /// <summary>Null as soon as the target was shot down, even if it has respawned since.</summary>
@@ -73,12 +58,13 @@ public abstract class MissileBase : MonoBehaviour
         body = GetComponent<Rigidbody>();
         body.isKinematic = false;
         body.linearVelocity = owner.Velocity;
+        thrust = Stats.thrust;
         launchSpeed = owner.Velocity.magnitude;
 
         GetComponent<Collider>().enabled = true;
         GetComponentInChildren<TrailRenderer>().enabled = true;
         if (finsToHide != null) finsToHide.SetActive(true);
-        rotator.transform.localScale = Vector3.one * visualSizeOnLaunch;
+        rotator.transform.localScale = Vector3.one * Stats.visualSizeOnLaunch;
         OnLaunched();
     }
 
@@ -91,7 +77,7 @@ public abstract class MissileBase : MonoBehaviour
         if (exploded || body == null) return;
 
         age += Time.fixedDeltaTime;
-        thrust += acceleration * Time.fixedDeltaTime;
+        thrust += Stats.acceleration * Time.fixedDeltaTime;
 
         Steer();
         if (exploded) return;
@@ -108,14 +94,14 @@ public abstract class MissileBase : MonoBehaviour
             body.linearVelocity = velocity;
         }
 
-        rotator.transform.Rotate(0, 0, -visualRotationSpeed * Time.fixedDeltaTime);
-        if (age > lifeTime) Explode();
+        rotator.transform.Rotate(0, 0, -Stats.visualRotationSpeed * Time.fixedDeltaTime);
+        if (age > Stats.lifeTime) Explode();
     }
 
     protected void TurnTowards(Vector3 direction)
     {
         if (direction.sqrMagnitude < 0.0001f) return;
-        transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(direction), turnSpeed * Time.fixedDeltaTime);
+        transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(direction), Stats.turnSpeed * Time.fixedDeltaTime);
     }
 
     protected virtual void OnTriggerEnter(Collider other)
@@ -126,7 +112,7 @@ public abstract class MissileBase : MonoBehaviour
     protected void Detonate()
     {
         if (exploded) return;
-        AreaDamage.Apply(transform.position, damageRadius, Owner, _ => Random.Range(damageRange.x, damageRange.y));
+        AreaDamage.Apply(transform.position, Stats.damageRadius, Owner, _ => Random.Range(Stats.damageRange.x, Stats.damageRange.y));
         Explode();
     }
 
@@ -135,7 +121,7 @@ public abstract class MissileBase : MonoBehaviour
         if (exploded) return;
         exploded = true;
         var effect = Instantiate(explosion, transform.position, Quaternion.identity);
-        effect.transform.localScale *= explosionEffectSize * Random.Range(0.8f, 1.2f);
+        effect.transform.localScale *= Stats.explosionEffectSize * Random.Range(0.8f, 1.2f);
         Destroy(effect, EffectLifetime);
         Helpers.ExplosionSound(transform.position);
         Destroy(gameObject);

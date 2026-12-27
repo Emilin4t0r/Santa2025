@@ -14,11 +14,13 @@ public class HUD : MonoBehaviour
 
     PlayerAircraft player;
     RectTransform rect;
+    Transform eye;
 
     void Awake()
     {
         player = GetComponentInParent<PlayerAircraft>();
         rect = GetComponent<RectTransform>();
+        eye = player.GetComponentInChildren<CameraController>(true).transform;
     }
 
     void Start()
@@ -34,6 +36,23 @@ public class HUD : MonoBehaviour
         airToAir.SetActive(hudMode == HUDMode.AirToAir);
         airToGround.SetActive(hudMode == HUDMode.AirToGround);
     }
+
+    /// <summary>Where the pilot looks from. Unlike the camera it doesn't shake.</summary>
+    public Vector3 EyePosition => eye.position;
+
+    /// <summary>Position on the HUD canvas in a direction from the pilot's eye. Steady while the camera shakes.</summary>
+    /// <returns>False if the direction doesn't go through the HUD.</returns>
+    public bool TryProjectDirection(Vector3 direction, out Vector2 position)
+    {
+        Vector3 origin = rect.InverseTransformPoint(eye.position);
+        Vector3 ray = rect.InverseTransformVector(direction);
+        float distance = -origin.z / ray.z;
+        position = origin + ray * distance;
+        return distance > 0 && !float.IsInfinity(distance);
+    }
+
+    /// <summary>Moves an element to a position on the HUD canvas, whatever its parents are.</summary>
+    public void Place(Transform element, Vector2 position) => element.position = rect.TransformPoint(position);
 
     /// <summary>Position on the HUD canvas that covers a point in the world.</summary>
     /// <returns>False if the point is behind the camera.</returns>

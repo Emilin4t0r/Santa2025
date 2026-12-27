@@ -4,9 +4,6 @@ using UnityEngine;
 /// <summary>Launches unguided swarm missiles for as long as the trigger is held.</summary>
 public class SwarmMissiles : WeaponSystem
 {
-    [Tooltip("Seconds between launches.")]
-    public float fireRate;
-
     readonly List<SwarmMissile> missiles = new();
     float nextTimeToFire;
 
@@ -28,12 +25,13 @@ public class SwarmMissiles : WeaponSystem
         }
         else if (input.FireHeld && Time.time > nextTimeToFire)
         {
-            nextTimeToFire = Time.time + fireRate;
+            var stats = (SwarmMissileStats)Stats;
+            nextTimeToFire = Time.time + stats.fireRate;
             var missile = missiles[0];
             missiles.RemoveAt(0);
             missile.Launch(Owner.Combatant, null);
             Ammo = missiles.Count;
-            Owner.ShakeCamera(0.4f, 15, 0.5f);
+            Owner.ShakeCamera(stats.launchShake);
         }
     }
 }

@@ -6,7 +6,8 @@ using UnityEngine.UI;
 /// <summary>Health bar that flashes and shows the damage whenever its owner is hit.</summary>
 public abstract class DamageBar : MonoBehaviour
 {
-    public Color barColor, damageColor;
+    [SerializeField] HUDStyle barStyle;
+    public Color damageColor;
     public TextMeshProUGUI damageText;
     [Tooltip("Seconds for one hit animation.")]
     [SerializeField] protected float hitDuration = 0.35f;
@@ -27,8 +28,17 @@ public abstract class DamageBar : MonoBehaviour
         Refresh();
     }
 
-    void OnEnable() => Refresh();
-    void OnDisable() => hitAnimation?.Kill();
+    void OnEnable()
+    {
+        HUDStyle.Changed += Refresh;
+        Refresh();
+    }
+
+    void OnDisable()
+    {
+        HUDStyle.Changed -= Refresh;
+        hitAnimation?.Kill();
+    }
 
     void OnDestroy()
     {
@@ -44,7 +54,7 @@ public abstract class DamageBar : MonoBehaviour
             Slider = GetComponentInChildren<Slider>(true);
             fill = Slider.fillRect.GetComponent<Image>();
         }
-        fill.color = barColor;
+        fill.color = barStyle.color;
         damageText.enabled = true;
         damageText.alpha = 0;
         OnReset();
@@ -60,7 +70,7 @@ public abstract class DamageBar : MonoBehaviour
         // Finish the previous hit first, so quick hits start from the right value
         float before = Slider.value;
         hitAnimation?.Kill();
-        fill.color = barColor;
+        fill.color = barStyle.color;
         OnReset();
         damageText.text = "-" + info.Amount.ToString("0");
 
@@ -73,7 +83,7 @@ public abstract class DamageBar : MonoBehaviour
                 OnValueShown(value);
             }).SetEase(Ease.Linear))
             .Insert(0, fill.DOColor(damageColor, quarter).SetEase(Ease.OutExpo))
-            .Insert(quarter * 3, fill.DOColor(barColor, quarter).SetEase(Ease.InExpo))
+            .Insert(quarter * 3, fill.DOColor(barStyle.color, quarter).SetEase(Ease.InExpo))
             .Insert(quarter * 3, damageText.DOFade(0, quarter));
         AddToAnimation(hitAnimation, quarter);
     }

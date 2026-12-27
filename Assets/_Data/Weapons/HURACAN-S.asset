@@ -21,3 +21,4 @@ MonoBehaviour:
   group: 5
   size: 0
   mountRotation: {x: 0, y: 0, z: 0}
+  stats: {fileID: 11400000, guid: a9bb85b2b897c7794073e8a6f59fbc85, type: 2}

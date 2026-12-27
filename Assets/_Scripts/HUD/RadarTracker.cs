@@ -8,7 +8,7 @@ public class RadarTracker : MonoBehaviour
 
     PlayerAircraft player;
     Combatant target;
-    Image image;
+    Graphic image;
     TrackerHealth healthBar;
 
     public RectTransform Rect { get; private set; }
@@ -19,7 +19,7 @@ public class RadarTracker : MonoBehaviour
         target = contact;
         name = "Tracker " + contact.name;
         Rect = (RectTransform)transform;
-        image = GetComponent<Image>();
+        image = GetComponent<Graphic>();
         healthBar = GetComponentInChildren<TrackerHealth>();
         healthBar.Bind(contact.Health);
         if (TryGetTargetPosition(out var position)) transform.localPosition = position;

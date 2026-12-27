@@ -37,8 +37,17 @@ public class WeaponsRig : MonoBehaviour
         }
     }
 
-    public void Mount(Hardpoint hardpoint, WeaponDefinition weapon) =>
-        hardpoint.Mount(weapon, weapon == null ? null : GetSystem(weapon.group).transform);
+    public void Mount(Hardpoint hardpoint, WeaponDefinition weapon)
+    {
+        if (weapon == null)
+        {
+            hardpoint.Clear();
+            return;
+        }
+        var system = GetSystem(weapon.group);
+        system.Stats = weapon.stats;
+        hardpoint.Mount(weapon, system.transform);
+    }
 
     /// <summary>Hands the mounted weapons to a pilot.</summary>
     public void Arm(PlayerAircraft pilot)

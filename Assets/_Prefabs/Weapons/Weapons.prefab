@@ -45,8 +45,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   group: 3
-  timeToLock: 0.75
-  requireRadarLock: 0
 --- !u!1 &793439546510613958
 GameObject:
   m_ObjectHideFlags: 0
@@ -92,8 +90,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   group: 6
-  fireRate: 1
-  launchForce: 10
   launchParticle: {fileID: 3020074479479517078, guid: e805d967a77817d468643925f2e4e815, type: 3}
 --- !u!1 &867290615430195760
 GameObject:
@@ -140,8 +136,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   group: 4
-  timeToLock: 1.5
-  requireRadarLock: 1
 --- !u!1 &1946948106245632827
 GameObject:
   m_ObjectHideFlags: 0
@@ -189,18 +183,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   group: 2
   bulletPrefab: {fileID: 3130551460163936705, guid: c319a72d6ab47c34ca061d54b8f52ef3, type: 3}
-  shootForce: 750
-  fireRate: 0.2
-  inaccuracy: 0.05
-  gunAnimSpeed: 2.5
-  camShakeValues: {x: 0.2, y: 18, z: 0.75}
   shootSoundParent: {fileID: 7334248617765296592}
-  origMzfScale: 2
-  ammoPerGun: 50
   caliberForAudio: 100mm
-  shootVolume: 0.8
-  autoAimAngle: 0
-  autoAimSpeed: 30
 --- !u!1 &2481368241580062457
 GameObject:
   m_ObjectHideFlags: 0
@@ -248,18 +232,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   group: 1
   bulletPrefab: {fileID: 3130551460163936705, guid: 9087bb041ce73d94d9b84cf413917437, type: 3}
-  shootForce: 1200
-  fireRate: 0.015
-  inaccuracy: 0.02
-  gunAnimSpeed: 20
-  camShakeValues: {x: 0.15, y: 40, z: 0.75}
   shootSoundParent: {fileID: 2059976577889352195}
-  origMzfScale: 0.7
-  ammoPerGun: 500
   caliberForAudio: 20mm
-  shootVolume: 0.8
-  autoAimAngle: 3
-  autoAimSpeed: 40
 --- !u!1 &2534343335690245791
 GameObject:
   m_ObjectHideFlags: 0
@@ -439,18 +413,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   group: 0
   bulletPrefab: {fileID: 3130551460163936705, guid: 836db2b759a11b54a83b9ce4daefc80d, type: 3}
-  shootForce: 1000
-  fireRate: 0.1
-  inaccuracy: 0.01
-  gunAnimSpeed: 2.5
-  camShakeValues: {x: 0.12, y: 25, z: 0.75}
   shootSoundParent: {fileID: 8408002607118470331}
-  origMzfScale: 1
-  ammoPerGun: 150
   caliberForAudio: 30mm
-  shootVolume: 0.835
-  autoAimAngle: 2.5
-  autoAimSpeed: 25
 --- !u!1 &5206081197396648495
 GameObject:
   m_ObjectHideFlags: 0
@@ -496,7 +460,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   group: 5
-  fireRate: 0.075
 --- !u!1 &6278855861181191603
 GameObject:
   m_ObjectHideFlags: 0

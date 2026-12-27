@@ -99,14 +99,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   bulletHit: {fileID: 7070465220517492653, guid: 9d9e7a0fe7d7525488c6b273b1b4f75a, type: 3}
   altBulletHit: {fileID: 0}
-  damage: 10
-  damageSpread: 0
-  doRandomRicochets: 0
   hitSoundName: 100mm_hit
   soundOnlyOnCombatants: 0
   hitSoundPitchSpread: 0.25
-  blastRadius: 100
-  burstDamageMod: 25
 --- !u!1 &5719891472711463007
 GameObject:
   m_ObjectHideFlags: 0

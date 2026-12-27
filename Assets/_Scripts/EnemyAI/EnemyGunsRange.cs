@@ -3,25 +3,23 @@ using UnityEngine;
 /// <summary>Checks who is in the cone in front of the guns, and warns them.</summary>
 public class EnemyGunsRange : MonoBehaviour
 {
-    [Tooltip("Max distance to detect targets")]
-    public float radius = 50f;
-    [Tooltip("Full cone angle in degrees (e.g. 60 => 30 degrees to each side)")]
-    [Range(1f, 180f)] public float coneAngle = 60f;
-    [Tooltip("How often (seconds) to run the detection check. Set to 0 to check every physics step.")]
-    public float detectionInterval = 0.1f;
-
     Combatant self;
+    EnemyGunStats stats;
     float nextCheckTime;
 
     /// <summary>True while the pilot's current target can be shot at.</summary>
     public bool TargetInRange { get; private set; }
 
-    void Awake() => self = GetComponentInParent<Combatant>();
+    void Awake()
+    {
+        self = GetComponentInParent<Combatant>();
+        stats = GetComponentInParent<EnemyAircraft>().GunStats;
+    }
 
     void FixedUpdate()
     {
         if (Time.time < nextCheckTime) return;
-        nextCheckTime = Time.time + detectionInterval;
+        nextCheckTime = Time.time + stats.detectionInterval;
 
         TargetInRange = false;
         foreach (var other in Combatant.All)
@@ -36,14 +34,16 @@ public class EnemyGunsRange : MonoBehaviour
     bool IsInCone(Vector3 point)
     {
         Vector3 toPoint = point - transform.position;
-        return toPoint.sqrMagnitude <= radius * radius && Vector3.Angle(transform.forward, toPoint) <= coneAngle * 0.5f;
+        return toPoint.sqrMagnitude <= stats.range * stats.range && Vector3.Angle(transform.forward, toPoint) <= stats.coneAngle * 0.5f;
     }
 
     void OnDrawGizmosSelected()
     {
+        var stats = GetComponentInParent<EnemyAircraft>().GunStats;
+        if (stats == null) return;
         Gizmos.color = new Color(1f, 0.2f, 0.2f, 0.25f);
-        Gizmos.DrawWireSphere(transform.position, radius);
-        Gizmos.DrawRay(transform.position, Quaternion.AngleAxis(-coneAngle * 0.5f, transform.up) * transform.forward * radius);
-        Gizmos.DrawRay(transform.position, Quaternion.AngleAxis(coneAngle * 0.5f, transform.up) * transform.forward * radius);
+        Gizmos.DrawWireSphere(transform.position, stats.range);
+        Gizmos.DrawRay(transform.position, Quaternion.AngleAxis(-stats.coneAngle * 0.5f, transform.up) * transform.forward * stats.range);
+        Gizmos.DrawRay(transform.position, Quaternion.AngleAxis(stats.coneAngle * 0.5f, transform.up) * transform.forward * stats.range);
     }
 }

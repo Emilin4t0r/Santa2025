@@ -13,6 +13,8 @@ public abstract class WeaponSystem : MonoBehaviour
     protected PlayerAircraft Owner { get; private set; }
 
     public WeaponGroup Group => group;
+    /// <summary>Of the mounted weapons. Null until the first one is mounted.</summary>
+    public WeaponStats Stats { get; set; }
     public bool IsSelected { get; private set; }
     public virtual bool IsSelectable => true;
     public virtual bool IsGun => false;

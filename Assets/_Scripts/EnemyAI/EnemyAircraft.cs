@@ -6,8 +6,6 @@ using UnityEngine;
 [RequireComponent(typeof(Combatant), typeof(EnemyPilot))]
 public class EnemyAircraft : MonoBehaviour
 {
-    const float TimeBetweenShots = 0.1f;
-    const float BulletLifetime = 5f;
     const float FlashChance = 0.5f;
     const float FlashDuration = 0.02f;
     const float RollSpeed = 0.75f;
@@ -17,14 +15,7 @@ public class EnemyAircraft : MonoBehaviour
     [Header("Guns")]
     public List<Transform> gunMuzzles;
     public GameObject bulletPrefab, muzzleFlashPrefab;
-    public float shootForce;
-    public float inaccuracy;
-    [Tooltip("Shortest and longest pause between bursts.")]
-    public Vector2 shootFrequency;
-    [Tooltip("Fewest shots (inclusive) and most shots (exclusive).")]
-    public Vector2 shotsPerBurst;
-    [Tooltip("Shortest and longest hesitation after getting the target in front of the guns.")]
-    public Vector2 reactionTime = new(0.2f, 2f);
+    [SerializeField] EnemyGunStats gunStats;
     public EnemyGunsRange trackCollider;
 
     [Header("Visuals")]
@@ -42,6 +33,8 @@ public class EnemyAircraft : MonoBehaviour
     float nextShootTime;
     bool hadTargetInRange;
 
+    public EnemyGunStats GunStats => gunStats;
+
     void Awake()
     {
         self = GetComponent<Combatant>();
@@ -56,13 +49,13 @@ public class EnemyAircraft : MonoBehaviour
     {
         bool inRange = trackCollider.TargetInRange;
         if (inRange && !hadTargetInRange)
-            nextShootTime = Time.time + Random.Range(reactionTime.x, reactionTime.y);
+            nextShootTime = Time.time + Random.Range(gunStats.reactionTime.x, gunStats.reactionTime.y);
         hadTargetInRange = inRange;
 
         if (inRange && burst == null && Time.time > nextShootTime)
         {
-            nextShootTime = Time.time + Random.Range(shootFrequency.x, shootFrequency.y);
-            burst = StartCoroutine(FireBurst(Random.Range((int)shotsPerBurst.x, (int)shotsPerBurst.y)));
+            nextShootTime = Time.time + Random.Range(gunStats.burstPause.x, gunStats.burstPause.y);
+            burst = StartCoroutine(FireBurst(Random.Range((int)gunStats.shotsPerBurst.x, (int)gunStats.shotsPerBurst.y)));
         }
 
         float roll = Mathf.LerpAngle(aircraftVisual.localEulerAngles.z, pilot.TurnAmount * visualRollAmt, Time.deltaTime * RollSpeed);
@@ -74,7 +67,7 @@ public class EnemyAircraft : MonoBehaviour
         if (self.Target != null) self.Target.NotifyFiredUpon(self);
         shootLoop = SoundSpawner.SpawnSoundLoop(transform.position, transform, Sfx.EnemyShootLoop, 1);
 
-        var pause = new WaitForSeconds(TimeBetweenShots);
+        var pause = new WaitForSeconds(gunStats.fireRate);
         for (int i = 0; i < shots; i++)
         {
             Fire();
@@ -91,8 +84,7 @@ public class EnemyAircraft : MonoBehaviour
         foreach (var muzzle in gunMuzzles)
         {
             var bullet = Instantiate(bulletPrefab, muzzle.position, muzzle.rotation).GetComponent<Bullet>();
-            bullet.Fire(self, Ballistics.Spread(muzzle, inaccuracy) * shootForce);
-            Destroy(bullet.gameObject, BulletLifetime);
+            bullet.Fire(self, gunStats, Ballistics.Spread(muzzle, gunStats.inaccuracy));
 
             if (Random.value > FlashChance) continue;
             var flash = Instantiate(muzzleFlashPrefab, muzzle.position, muzzle.rotation, muzzle);

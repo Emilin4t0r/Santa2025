@@ -16,19 +16,18 @@ public class Hardpoint : MonoBehaviour
     /// <summary>What is mounted, or null.</summary>
     public WeaponDefinition Mounted { get; private set; }
 
-    /// <param name="weapon">Null leaves the hardpoint empty.</param>
     /// <param name="parent">The weapon system that will fire it.</param>
     public void Mount(WeaponDefinition weapon, Transform parent)
     {
         Clear();
-        if (weapon == null) return;
-
         Mounted = weapon;
         var rotation = transform.rotation * Quaternion.Euler(weapon.mountRotation);
         instance = Instantiate(weapon.prefab, transform.position, rotation, parent);
-        if (hideMissileFins)
-            foreach (var missile in instance.GetComponentsInChildren<MissileBase>(true))
-                missile.HideFins();
+        foreach (var missile in instance.GetComponentsInChildren<MissileBase>(true))
+        {
+            missile.Stats = (MissileStats)weapon.stats;
+            if (hideMissileFins) missile.HideFins();
+        }
     }
 
     public void Clear()

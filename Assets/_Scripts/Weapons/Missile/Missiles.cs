@@ -9,13 +9,11 @@ public enum LockState { None, Seeking, Locked }
 /// </summary>
 public class Missiles : WeaponSystem
 {
-    [Tooltip("Seconds of seeking before the lock.")]
-    public float timeToLock;
-    public bool requireRadarLock = true;
-
     readonly List<Missile> missiles = new();
     AudioSource seekSound, lockSound;
     float lockTimer;
+
+    GuidedMissileStats Guided => (GuidedMissileStats)Stats;
 
     public LockState State { get; private set; }
     /// <summary>Only set while Locked.</summary>
@@ -47,13 +45,13 @@ public class Missiles : WeaponSystem
 
         if (State == LockState.Seeking)
         {
-            if (requireRadarLock && Owner.LockedTarget == null)
+            if (Guided.requireRadarLock && Owner.LockedTarget == null)
             {
                 SetState(LockState.None);
                 return;
             }
             lockTimer += Time.fixedDeltaTime;
-            if (lockTimer <= timeToLock) return;
+            if (lockTimer <= Guided.timeToLock) return;
 
             var target = Owner.LockedTarget;
             if (target == null) target = Owner.Radar.ClosestToCrosshair();
@@ -67,19 +65,19 @@ public class Missiles : WeaponSystem
         }
         else if (State == LockState.Locked)
         {
-            bool keepsLock = requireRadarLock ? Owner.LockedTarget == LockTarget : Owner.Radar.Contains(LockTarget);
+            bool keepsLock = Guided.requireRadarLock ? Owner.LockedTarget == LockTarget : Owner.Radar.Contains(LockTarget);
             if (!keepsLock) SetState(LockState.None);
         }
     }
 
     void StartSeeking()
     {
-        if (requireRadarLock && Owner.LockedTarget == null)
+        if (Guided.requireRadarLock && Owner.LockedTarget == null)
         {
             TooltipSpawner.Show(Tooltip.RadarMissile);
             return;
         }
-        if (!requireRadarLock && Owner.Radar.Contacts.Count == 0) return;
+        if (!Guided.requireRadarLock && Owner.Radar.Contacts.Count == 0) return;
 
         lockTimer = 0;
         SetState(LockState.Seeking);
@@ -92,7 +90,7 @@ public class Missiles : WeaponSystem
         missile.Launch(Owner.Combatant, LockTarget);
         Ammo = missiles.Count;
         SetState(LockState.None);
-        Owner.ShakeCamera(0.75f, 15, 0.5f);
+        Owner.ShakeCamera(Guided.launchShake);
     }
 
     void SetState(LockState state, Combatant target = null)

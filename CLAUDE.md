@@ -22,11 +22,27 @@ Scene order: Intro → MainMenu → LoadingScreen → Gameplay → Scoreboard. E
 - No `GameObject.Find`, no lookups by object name or label text.
 - Sound names come from `Sfx`.
 
+## Balancing weapons
+
+- All numbers are in `Assets/_Data/Weapons/Stats` (`WeaponStats` and its subclasses), also those of the enemy guns. Weapon Definitions show them in their inspector. Prefabs only hold references.
+- Weapons of one `WeaponGroup` share a stats asset, because one `WeaponSystem` fires them.
+- Changes work immediately in Play mode, and are kept. Code must read stats when it needs them, not copy them, and never write to them. To switch auto aim on or off in game, set `Guns.UseAutoAim`.
+
 ## Adding a weapon
 
 1. Make the prefab: guns need a `GunBarrel`, missiles a `Missile` or `SwarmMissile`, flares a `Flare`.
-2. Create > Santa > Weapon Definition in `Assets/_Data/Weapons`, and add it to `WeaponCatalog`. The menu, loadout and rearming pick it up.
+2. Create > Santa > Weapon Definition in `Assets/_Data/Weapons`, give it stats (Create > Santa > Stats, or those of its group), and add it to `WeaponCatalog`. The menu, loadout and rearming pick it up.
 3. Only a new `WeaponGroup` needs more: a `WeaponSystem` in `Weapons.prefab` and a `HUDWeapon` in `Aircraft.prefab`.
+
+## Changing the HUD
+
+- Symbols are drawn, not textures: `HUDShape` assets in `Assets/_Data/HUD` (lines and arcs, 0,0 is the middle, 100 the edge of the RectTransform). `HUDGraphic` shows one and works like an `Image`. Its own `Style` is optional and replaces the one of the shape, like on the bracket while it is on a target.
+- `Style Green` is the main style: colour, line width and glow. `Style White`, `Style Warning` and `Style Danger` have their own colour, but are based on it, so its line width and glow affect the whole HUD.
+- Texts and bars get their style from a `HUDStyled` component. Texts also need the `HUD Text` material. Scripts may change their alpha, never their colour.
+- Place things that belong to a direction with `HUD.TryProjectDirection` and `HUD.Place`. That is steady while the camera shakes.
+- Edits to these assets show immediately, also in Play mode, where they are kept.
+- New symbol: Create > Santa > HUD Shape, then put a `HUDGraphic` on the HUD object. Position and size are its RectTransform.
+- Menus and tooltips still use PNGs from `Assets/Textures`.
 
 ## Checking
 

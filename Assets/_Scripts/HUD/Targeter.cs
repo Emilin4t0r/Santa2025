@@ -5,12 +5,12 @@ using UnityEngine.UI;
 /// <summary>Image in the middle of the HUD. Flashes while acquiring, steady while locked.</summary>
 public class Targeter : MonoBehaviour
 {
-    Image image;
+    Graphic image;
     Coroutine flashing;
 
     void Awake()
     {
-        image = GetComponent<Image>();
+        image = GetComponent<Graphic>();
         image.enabled = false;
     }
 

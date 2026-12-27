@@ -1,0 +1,66 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 035a61947ddee9e754a90fe72d7d37be, type: 3}
+  m_Name: Weapon IR
+  m_EditorClassIdentifier: 
+  style: {fileID: 11400000, guid: 995aebeb1cfd2e3605707569256c74e9, type: 2}
+  glowWidth: 17.78
+  glowStrength: 0.27
+  parts:
+  - type: 0
+    thickness: 5.89
+    mirror: 0
+    filled: 0
+    points:
+    - {x: -9.11, y: 6.67}
+    - {x: -9.11, y: 27.44}
+    - {x: -20.56, y: 28.56}
+    - {x: -20, y: 31.11}
+    - {x: -9.11, y: 40.56}
+    - {x: -9.11, y: 62.22}
+    - {x: -6.11, y: 67.22}
+    - {x: 0, y: 69.67}
+    - {x: 6.11, y: 67.22}
+    - {x: 9.11, y: 62.22}
+    - {x: 9.11, y: 40.56}
+    - {x: 20, y: 31.11}
+    - {x: 20.56, y: 28.56}
+    - {x: 9.11, y: 27.44}
+    - {x: 9.11, y: 6.67}
+    closed: 0
+    cornerRadius: 0
+    center: {x: 0, y: 0}
+    radius: 50
+    startAngle: 0
+    sweep: 360
+  - type: 0
+    thickness: 6.67
+    mirror: 0
+    filled: 0
+    points:
+    - {x: -17.22, y: -56.67}
+    - {x: -22.22, y: -70}
+    - {x: -23.89, y: -83.67}
+    - {x: -10, y: -83.67}
+    - {x: -7.78, y: -86.11}
+    - {x: 0, y: -86.11}
+    - {x: 7.78, y: -86.11}
+    - {x: 10, y: -83.67}
+    - {x: 23.89, y: -83.67}
+    - {x: 22.22, y: -70}
+    - {x: 17.22, y: -56.67}
+    closed: 0
+    cornerRadius: 0
+    center: {x: 0, y: 0}
+    radius: 50
+    startAngle: 0
+    sweep: 360

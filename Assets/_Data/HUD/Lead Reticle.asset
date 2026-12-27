@@ -1,0 +1,73 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 035a61947ddee9e754a90fe72d7d37be, type: 3}
+  m_Name: Lead Reticle
+  m_EditorClassIdentifier: 
+  style: {fileID: 11400000, guid: b1bd7068fca8b412e269ff2d9316a17a, type: 2}
+  glowWidth: 12
+  glowStrength: 0.22
+  parts:
+  - type: 1
+    thickness: 0
+    mirror: 0
+    filled: 1
+    points: []
+    closed: 0
+    cornerRadius: 0
+    center: {x: 0, y: 0}
+    radius: 3.53
+    startAngle: 0
+    sweep: 360
+  - type: 1
+    thickness: 3.73
+    mirror: 0
+    filled: 0
+    points: []
+    closed: 0
+    cornerRadius: 0
+    center: {x: 0, y: 0}
+    radius: 21.2
+    startAngle: -30
+    sweep: 60
+  - type: 1
+    thickness: 3.73
+    mirror: 0
+    filled: 0
+    points: []
+    closed: 0
+    cornerRadius: 0
+    center: {x: 0, y: 0}
+    radius: 21.2
+    startAngle: 60
+    sweep: 60
+  - type: 1
+    thickness: 3.73
+    mirror: 0
+    filled: 0
+    points: []
+    closed: 0
+    cornerRadius: 0
+    center: {x: 0, y: 0}
+    radius: 21.2
+    startAngle: 150
+    sweep: 60
+  - type: 1
+    thickness: 3.73
+    mirror: 0
+    filled: 0
+    points: []
+    closed: 0
+    cornerRadius: 0
+    center: {x: 0, y: 0}
+    radius: 21.2
+    startAngle: 240
+    sweep: 60

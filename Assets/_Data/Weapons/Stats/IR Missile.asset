@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6fda55eb986cc57cbdbc6533eb759197, type: 3}
+  m_Name: IR Missile
+  m_EditorClassIdentifier: 
+  thrust: 50
+  acceleration: 75
+  maxSpeed: 350
+  turnSpeed: 65
+  lifeTime: 10
+  armingDelay: 0.45
+  damageRange: {x: 30, y: 60}
+  damageRadius: 10
+  explosionEffectSize: 10
+  visualRotationSpeed: 250
+  visualSizeOnLaunch: 2
+  navigationConstant: 3.5
+  activateThrustersDelay: 0.2
+  launchSoundVolume: 1.1
+  timeToLock: 0.75
+  requireRadarLock: 0
+  fuseRadius: 8
+  launchShake:
+    magnitude: 0.75
+    roughness: 15
+    fadeOut: 0.5
+  thrusterShake:
+    magnitude: 4
+    roughness: 8
+    fadeOut: 0.5

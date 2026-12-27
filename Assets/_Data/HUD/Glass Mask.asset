@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 035a61947ddee9e754a90fe72d7d37be, type: 3}
+  m_Name: Glass Mask
+  m_EditorClassIdentifier: 
+  style: {fileID: 11400000, guid: b1bd7068fca8b412e269ff2d9316a17a, type: 2}
+  glowWidth: 0
+  glowStrength: 0
+  parts:
+  - type: 0
+    thickness: 0
+    mirror: 0
+    filled: 1
+    points:
+    - {x: -27.75, y: 100}
+    - {x: 29.52, y: 100}
+    - {x: 55.95, y: 68.36}
+    - {x: 66.52, y: 22.03}
+    - {x: 100, y: -100}
+    - {x: 0, y: -82.77}
+    - {x: -100, y: -96.05}
+    - {x: -66.52, y: 22.03}
+    - {x: -54.63, y: 68.36}
+    closed: 0
+    cornerRadius: 0
+    center: {x: 0, y: 0}
+    radius: 50
+    startAngle: 0
+    sweep: 360

@@ -1,0 +1,68 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 035a61947ddee9e754a90fe72d7d37be, type: 3}
+  m_Name: Weapon Radar
+  m_EditorClassIdentifier: 
+  style: {fileID: 11400000, guid: 995aebeb1cfd2e3605707569256c74e9, type: 2}
+  glowWidth: 17.78
+  glowStrength: 0.27
+  parts:
+  - type: 0
+    thickness: 4.67
+    mirror: 0
+    filled: 0
+    points:
+    - {x: -12.78, y: -11.11}
+    - {x: -13.89, y: -6.11}
+    - {x: -23.33, y: -0.56}
+    - {x: -23.33, y: 6.67}
+    - {x: -12.78, y: 11.67}
+    - {x: -11.11, y: 20}
+    - {x: -6.67, y: 28.33}
+    - {x: 0, y: 33}
+    - {x: 6.67, y: 28.33}
+    - {x: 11.11, y: 20}
+    - {x: 12.78, y: 11.67}
+    - {x: 23.33, y: 6.67}
+    - {x: 23.33, y: -0.56}
+    - {x: 13.89, y: -6.11}
+    - {x: 12.78, y: -11.11}
+    closed: 0
+    cornerRadius: 0
+    center: {x: 0, y: 0}
+    radius: 50
+    startAngle: 0
+    sweep: 360
+  - type: 0
+    thickness: 4.78
+    mirror: 0
+    filled: 0
+    points:
+    - {x: -13.33, y: -53.33}
+    - {x: -13.89, y: -57}
+    - {x: -26.67, y: -60}
+    - {x: -26.67, y: -73.11}
+    - {x: -13.33, y: -74.11}
+    - {x: -10.56, y: -79.22}
+    - {x: 0, y: -79.22}
+    - {x: 10.56, y: -79.22}
+    - {x: 13.33, y: -74.11}
+    - {x: 26.67, y: -73.11}
+    - {x: 26.67, y: -60}
+    - {x: 13.89, y: -57}
+    - {x: 13.33, y: -53.33}
+    closed: 0
+    cornerRadius: 0
+    center: {x: 0, y: 0}
+    radius: 50
+    startAngle: 0
+    sweep: 360

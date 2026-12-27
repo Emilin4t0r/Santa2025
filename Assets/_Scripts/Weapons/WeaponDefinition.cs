@@ -27,5 +27,9 @@ public class WeaponDefinition : ScriptableObject
     [Tooltip("Extra rotation relative to the hardpoint.")]
     public Vector3 mountRotation;
 
+    [Header("Balancing")]
+    [Tooltip("Weapons of the same group have to share one.")]
+    public WeaponStats stats;
+
     public bool IsOffensive => group != WeaponGroup.Countermeasures;
 }

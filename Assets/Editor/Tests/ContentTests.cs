@@ -43,6 +43,30 @@ public class ContentTests
     }
 
     [Test]
+    public void WeaponStatsMatchTheirGroup()
+    {
+        foreach (var weapon in Rig.Catalog.Weapons)
+        {
+            Type type = weapon.group switch
+            {
+                WeaponGroup.IRMissiles or WeaponGroup.RadarMissiles => typeof(GuidedMissileStats),
+                WeaponGroup.SwarmMissiles => typeof(SwarmMissileStats),
+                WeaponGroup.Countermeasures => typeof(FlareStats),
+                _ => typeof(GunStats)
+            };
+            Assert.IsInstanceOf(type, weapon.stats, $"{weapon.name} needs {type.Name}");
+            if (weapon.stats is MissileStats missile) Assert.LessOrEqual(missile.fuseRadius, missile.damageRadius, $"{weapon.name} explodes out of reach of its target");
+        }
+        // They are fired by the same system
+        foreach (var group in Rig.Catalog.Weapons.GroupBy(w => w.group))
+            Assert.AreEqual(1, group.Select(w => w.stats).Distinct().Count(), $"{group.Key}: all weapons need the same stats");
+    }
+
+    [Test]
+    public void EnemiesHaveGunStats() =>
+        Assert.IsNotNull(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Prefabs/EnemySanta.prefab").GetComponent<EnemyAircraft>().GunStats);
+
+    [Test]
     public void MissilesAreComplete()
     {
         foreach (var weapon in Rig.Catalog.Weapons)
@@ -51,6 +75,50 @@ public class ContentTests
             Assert.IsNotNull(missile.rotator, $"{weapon.name}: {missile.name} has no rotator");
             Assert.IsNotNull(missile.pointLight, $"{weapon.name}: {missile.name} has no light");
             Assert.IsNotNull(missile.explosion, $"{weapon.name}: {missile.name} has no explosion");
+        }
+    }
+
+    [Test]
+    public void HudShapesDrawSomething()
+    {
+        foreach (string guid in AssetDatabase.FindAssets("t:HUDShape"))
+        {
+            var shape = AssetDatabase.LoadAssetAtPath<HUDShape>(AssetDatabase.GUIDToAssetPath(guid));
+            Assert.IsNotNull(shape.style, $"{shape.name} has no style");
+            using var mesh = new UnityEngine.UI.VertexHelper();
+            shape.Draw(mesh, new Rect(-50, -50, 100, 100), Color.white);
+            Assert.Greater(mesh.currentIndexCount, 0, $"{shape.name} is empty");
+            var vertex = new UIVertex();
+            for (int i = 0; i < mesh.currentVertCount; i++)
+            {
+                mesh.PopulateUIVertex(ref vertex, i);
+                Assert.Less(vertex.position.magnitude, 200, $"{shape.name} has a broken corner");
+            }
+        }
+    }
+
+    [Test]
+    public void HudGraphicsHaveShapes()
+    {
+        foreach (string guid in AssetDatabase.FindAssets("t:Prefab", new[] { "Assets/_Prefabs" }))
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GUIDToAssetPath(guid));
+            foreach (var graphic in prefab.GetComponentsInChildren<HUDGraphic>(true))
+                Assert.IsNotNull(graphic.Shape, $"{prefab.name}: {graphic.name} has no shape");
+            foreach (var styled in prefab.GetComponentsInChildren<HUDStyled>(true))
+                Assert.IsNotNull(new SerializedObject(styled).FindProperty("style").objectReferenceValue, $"{prefab.name}: {styled.name} has no style");
+        }
+    }
+
+    [Test]
+    public void HudTextsFollowAStyle()
+    {
+        var aircraft = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Prefabs/Aircraft.prefab");
+        foreach (var canvas in aircraft.GetComponentInChildren<HUDTurnOn>(true).GetComponentsInChildren<Canvas>(true))
+        foreach (var text in canvas.GetComponentsInChildren<TMPro.TMP_Text>(true))
+        {
+            Assert.IsNotNull(text.GetComponent<HUDStyled>(), $"{text.name} needs a HUDStyled");
+            Assert.AreEqual("HUD Text", text.fontSharedMaterial.name, $"{text.name} can't glow without the HUD Text material");
         }
     }
 

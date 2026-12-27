@@ -6,10 +6,13 @@ using UnityEngine.UI;
 public class FlightInfo : MonoBehaviour
 {
     const float MetresPerSecondToKmh = 3.6f;
+    const float HealthBarAlpha = 0.75f;
 
     public TextMeshProUGUI spd, alt, thr, hp, flp, flares;
     public Image hpImg;
     public Slider thrSlider, hpSlider;
+    [Tooltip("Colours of the health bar when full and when empty.")]
+    [SerializeField] HUDStyle healthyStyle, dangerStyle;
 
     PlayerAircraft player;
 
@@ -33,7 +36,8 @@ public class FlightInfo : MonoBehaviour
 
         thrSlider.value = controller.thrustPercent;
         hpSlider.value = health;
-        float good = health / 100f;
-        hpImg.color = new Color(1 - good, good, good, 0.75f);
+        var color = Color.Lerp(dangerStyle.color, healthyStyle.color, health / 100f);
+        color.a = HealthBarAlpha;
+        hpImg.color = color;
     }
 }

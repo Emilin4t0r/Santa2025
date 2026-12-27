@@ -9,9 +9,9 @@ public class HUDWeapon : MonoBehaviour
     [Tooltip("Shown as the active weapon.")]
     public string id;
     public TextMeshProUGUI ammoText, hotkeyText;
-    public Image wpnImg, bracketImg;
-    public Color selectedColor, txtSelectedColor;
-    public Color deselectedColor, txtDeselectedColor;
+    public Graphic wpnImg, bracketImg;
+    [Tooltip("How visible weapons are that are not selected or empty.")]
+    [SerializeField, Range(0, 1)] float dimmedAlpha = 0.25f;
 
     GameObject bracket;
     bool selected, empty;
@@ -37,8 +37,10 @@ public class HUDWeapon : MonoBehaviour
     {
         if (bracket == null) bracket = transform.Find("SelectedImg").gameObject;
         bracket.SetActive(selected);
-        bool bright = selected && !empty;
-        ammoText.color = bright ? txtSelectedColor : txtDeselectedColor;
-        wpnImg.color = bright ? selectedColor : deselectedColor;
+        float alpha = selected && !empty ? 1 : dimmedAlpha;
+        ammoText.alpha = alpha;
+        var color = wpnImg.color;
+        color.a = alpha;
+        wpnImg.color = color;
     }
 }

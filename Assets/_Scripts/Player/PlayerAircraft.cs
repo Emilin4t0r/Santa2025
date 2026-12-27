@@ -154,6 +154,8 @@ public class PlayerAircraft : MonoBehaviour
     }
 
     /// <summary>Does nothing on aircraft of other players.</summary>
+    public void ShakeCamera(ShakeSettings shake) => ShakeCamera(shake.magnitude, shake.roughness, shake.fadeOut);
+
     public void ShakeCamera(float magnitude, float roughness, float fadeOutTime)
     {
         var shaker = EZCameraShake.CameraShaker.Instance;

@@ -13,14 +13,17 @@ public class GunBarrel : MonoBehaviour
     static readonly int FireParameter = Animator.StringToHash("Fire");
 
     Quaternion restRotation;
+    // Where it follows to, without the sway
+    Quaternion aim;
 
     public Transform Muzzle => muzzle;
 
-    void Awake() => restRotation = transform.localRotation;
+    void Awake() => restRotation = aim = transform.localRotation;
 
     /// <summary>Swivels the whole gun towards a direction, but never far from how it is mounted.</summary>
     /// <param name="direction">In world space. Null turns it back to its mount.</param>
-    public void AimAt(Vector3? direction, float maxAngle, float degreesPerSecond)
+    /// <param name="sway">Added on top, however fast it is. Degrees up and right.</param>
+    public void AimAt(Vector3? direction, float maxAngle, float degreesPerSecond, Vector2 sway)
     {
         var wanted = restRotation;
         if (direction.HasValue)
@@ -31,7 +34,15 @@ public class GunBarrel : MonoBehaviour
             Vector3 limited = Vector3.RotateTowards(rest, local.normalized, maxAngle * Mathf.Deg2Rad, 0);
             wanted = Quaternion.FromToRotation(rest, limited) * restRotation;
         }
-        transform.localRotation = Quaternion.RotateTowards(transform.localRotation, wanted, degreesPerSecond * Time.deltaTime);
+        aim = Quaternion.RotateTowards(aim, wanted, degreesPerSecond * Time.deltaTime);
+        if (sway == Vector2.zero)
+        {
+            transform.localRotation = aim;
+            return;
+        }
+        // While it turns back after auto aim was switched off, it may be outside of the limit already
+        float limit = Mathf.Max(maxAngle, Quaternion.Angle(restRotation, aim));
+        transform.localRotation = Quaternion.RotateTowards(restRotation, aim * Quaternion.Euler(-sway.x, sway.y, 0), limit);
     }
 
     public void SetFiring(bool firing, float animationSpeed)

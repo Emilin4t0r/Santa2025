@@ -7,12 +7,12 @@ public class LeadReticle : MonoBehaviour
     const float FollowSpeed = 10f;
 
     PlayerAircraft player;
-    Image image;
+    Graphic image;
 
     void Start()
     {
         player = GetComponentInParent<PlayerAircraft>();
-        image = GetComponent<Image>();
+        image = GetComponent<Graphic>();
     }
 
     void Update()

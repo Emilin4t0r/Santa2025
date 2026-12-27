@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cf77212eeb37204bee81ef241d11fc72, type: 3}
+  m_Name: 20mm Cannon
+  m_EditorClassIdentifier: 
+  muzzleSpeed: 1200
+  inaccuracy: 0.02
+  bulletLifetime: 5
+  damage: 5
+  damageSpread: 0
+  ricochetChance: 0.1
+  ammoPerGun: 500
+  fireRate: 0.015
+  autoAimAngle: 10
+  autoAimSpeed: 3
+  blastRadius: 0
+  blastDamage: 0
+  cameraShake:
+    magnitude: 0.15
+    roughness: 40
+    fadeOut: 0.75
+  gunAnimSpeed: 20
+  muzzleFlashScale: 0.7
+  shootVolume: 0.8
+  useAutoAim: 1
+  swayAngle: 0.4
+  swaySpeed: 0.5
+  jitterAngle: 0.1
+  jitterSpeed: 8

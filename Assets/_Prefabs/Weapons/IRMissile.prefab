@@ -15817,25 +15817,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 117f14923cf561f4486198b2e6a3baf5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  thrust: 50
-  acceleration: 75
-  maxSpeed: 350
-  turnSpeed: 65
-  lifeTime: 10
-  armingDelay: 0.45
-  damageRange: {x: 30, y: 60}
-  damageRadius: 10
   rotator: {fileID: 82978572935944047}
-  visualRotationSpeed: 250
-  visualSizeOnLaunch: 2
   pointLight: {fileID: 2184178274682458833}
   finsToHide: {fileID: 4420868212217423339}
   explosion: {fileID: 5606332623978223097, guid: 21db634490ee48f4c8f3d832a2e1f6d7, type: 3}
-  explosionEffectSize: 10
-  navigationConstant: 3.5
-  activateThrustersDelay: 0.2
   launchSound: ir_launch
-  launchSoundVolume: 1.1
 --- !u!136 &8794163020312119886
 CapsuleCollider:
   m_ObjectHideFlags: 0
