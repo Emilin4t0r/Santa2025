@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using System.Linq;
 using Unity.Netcode;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using Random = UnityEngine.Random;
 
 /// <summary>
@@ -79,6 +78,8 @@ public class OnlineMatch : NetworkBehaviour
     {
         if (!OnlineSession.IsActive) return;
         Instance = this;
+        // Nobody should see it when they return to the lobby
+        GameSession.SkipIntro = true;
 
         aircraftPose = new Pose(aircraftStart.position, aircraftStart.rotation);
         enemyPoses = enemyStarts.Select(t => new Pose(t.position, t.rotation)).ToArray();
@@ -105,7 +106,15 @@ public class OnlineMatch : NetworkBehaviour
             NetworkManager.OnClientDisconnectCallback += OnPlayerLeft;
             StartCoroutine(BeginAfterTimeout());
         }
-        ReadyRpc(GameSession.PlayerName, GameSession.Loadout != null ? GameSession.Loadout.ToJson() : "");
+        StartCoroutine(ReportReady());
+    }
+
+    // The host gets here before the others are even told to load this scene. An aircraft spawned now would reach them
+    // while they are still in the menu, and be destroyed together with it. One frame later they know, and keep it.
+    IEnumerator ReportReady()
+    {
+        yield return null;
+        if (IsSpawned) ReadyRpc(GameSession.PlayerName, GameSession.Loadout != null ? GameSession.Loadout.ToJson() : "");
     }
 
     public override void OnNetworkDespawn()
@@ -273,7 +282,7 @@ public class OnlineMatch : NetworkBehaviour
 
     // ---- End
 
-    /// <summary>Called on every computer when the clock runs out. The host takes everybody to the scoreboard.</summary>
+    /// <summary>Called on every computer when the clock runs out. The host takes everybody back to the lobby.</summary>
     public void Finish()
     {
         if (IsServer) StartCoroutine(SendResults());
@@ -283,15 +292,13 @@ public class OnlineMatch : NetworkBehaviour
     {
         ResultsRpc(pilots.Values.Select(p => p.result).OrderByDescending(r => r.score).ToArray());
         yield return new WaitForSeconds(ResultsDelay);
-        NetworkManager.SceneManager.LoadScene(GameScenes.Scoreboard, LoadSceneMode.Single);
+        OnlineSession.ReturnToLobby();
     }
 
     [Rpc(SendTo.ClientsAndHost)]
     void ResultsRpc(PlayerResult[] results)
     {
         GameSession.OnlineResults = results;
-        foreach (var result in results)
-            if (result.clientId == NetworkManager.LocalClientId) GameSession.LastScore = result.score;
         Cursor.lockState = CursorLockMode.None;
     }
 }

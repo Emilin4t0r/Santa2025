@@ -1,4 +1,3 @@
-using System.Collections;
 using System.Text;
 using TMPro;
 using UnityEngine;
@@ -12,8 +11,6 @@ public class LeaderBoard : MonoBehaviour
     public int maxEntries;
     public GameObject scoreControls;
     [SerializeField] LoadMainMenuFromReplay exit;
-    [Tooltip("Seconds until everybody goes back to the lobby after an online match.")]
-    [SerializeField] float onlineResultsTime = 12f;
 
     ScoreTable table;
 
@@ -22,12 +19,6 @@ public class LeaderBoard : MonoBehaviour
         table = ScoreTable.Load();
         Refresh();
 
-        if (GameSession.OnlineResults != null)
-        {
-            StartCoroutine(ShowOnlineResults(GameSession.OnlineResults));
-            return;
-        }
-
         float newScore = GameSession.LastScore;
         score.text = Helpers.FormatSpaceIntoThousands(newScore);
         if (newScore > 0 && table.Accepts(newScore, maxEntries)) return;
@@ -35,22 +26,6 @@ public class LeaderBoard : MonoBehaviour
         // Nothing to enter, so go back by itself
         scoreControls.SetActive(false);
         exit.LoadMainMenu();
-    }
-
-    /// <summary>Ranking of the match instead of the high scores. The host then takes everybody back to the lobby.</summary>
-    IEnumerator ShowOnlineResults(PlayerResult[] results)
-    {
-        scoreControls.SetActive(false);
-        score.text = Helpers.FormatSpaceIntoThousands(GameSession.LastScore);
-        var text = new StringBuilder();
-        for (int i = 0; i < results.Length; i++)
-            text.Append(i + 1).Append(". ").Append(results[i].name).Append(" - ").Append(Helpers.FormatSpaceIntoThousands(results[i].score))
-                .Append(" (").Append(results[i].kills).Append(results[i].kills == 1 ? " KILL)\n" : " KILLS)\n");
-        display.text = text.ToString();
-
-        yield return new WaitForSeconds(onlineResultsTime);
-        if (OnlineSession.IsHost) OnlineSession.ReturnToLobby();
-        else if (!OnlineSession.IsActive) exit.LoadMainMenu();
     }
 
     public void SubmitButton()

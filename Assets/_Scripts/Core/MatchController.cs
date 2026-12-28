@@ -18,7 +18,7 @@ public class MatchController : MonoBehaviour
     [SerializeField] float startDelay = 9.5f;
     [Tooltip("Length of the match in seconds.")]
     [SerializeField] float duration = 181f;
-    [Tooltip("The screen starts fading this many seconds before the scoreboard is loaded.")]
+    [Tooltip("The screen starts fading this many seconds before the match ends.")]
     [SerializeField] float endFadeTime = 3f;
     [SerializeField] FadeBlack endFade;
 
@@ -97,7 +97,7 @@ public class MatchController : MonoBehaviour
         SetState(MatchState.Ended);
         if (OnlineMatch.Instance != null)
         {
-            // The host takes everybody to the scoreboard together
+            // The host takes everybody back to the lobby together
             OnlineMatch.Instance.Finish();
             yield break;
         }

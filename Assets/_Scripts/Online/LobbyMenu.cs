@@ -112,6 +112,13 @@ public class LobbyMenu : MonoBehaviour
         playersText.text = text.ToString();
         startButton.gameObject.SetActive(OnlineSession.IsHost);
         startButton.interactable = !starting;
-        status.text = starting ? "Starting..." : OnlineSession.IsHost ? "Give the code to your friends." : "The host starts the match.";
+        status.text = starting ? "Starting..." : DescribeLastMatch() + (OnlineSession.IsHost ? "Give the code to your friends." : "The host starts the match.");
+    }
+
+    static string DescribeLastMatch()
+    {
+        var results = GameSession.OnlineResults;
+        if (results == null || results.Length == 0) return "";
+        return $"{results[0].name} won with {Helpers.FormatSpaceIntoThousands(results[0].score)} points.\n";
     }
 }

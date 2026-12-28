@@ -174,6 +174,7 @@ public class OnlineSession : MonoBehaviour
     void Attach(ISession newSession)
     {
         session = newSession;
+        GameSession.OnlineResults = null;
         session.Changed += RaiseChanged;
         session.RemovedFromSession += OnSessionEnded;
         session.Deleted += OnSessionEnded;

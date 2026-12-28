@@ -19,10 +19,10 @@ public static class GameSession
         set => Settings.PlayerName = value;
     }
 
-    /// <summary>Final ranking of the most recent online match, best first. Null after a single player match.</summary>
+    /// <summary>Final ranking of the most recent online match, best first. Null after a single player match and in a new lobby.</summary>
     public static PlayerResult[] OnlineResults { get; set; }
 
-    /// <summary>True once the intro has been seen, so returning to the menu skips it.</summary>
+    /// <summary>True once the intro has been seen, so returning to the menu skips it. InsertCoin.skipIntro turns it off completely.</summary>
     public static bool SkipIntro { get; set; }
 
     /// <summary>True while the local pause menu is open.</summary>

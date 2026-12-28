@@ -8,7 +8,7 @@ public class InsertCoin : MonoBehaviour
 {
     const float FadeTime = 3f;
 
-    [Tooltip("For testing: go straight to the menu.")]
+    [Tooltip("Go straight to the menu, without the attract screen and the title.")]
     public bool skipIntro;
     public GameObject insertCoinText;
     public AudioSource music;

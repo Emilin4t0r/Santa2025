@@ -2,6 +2,8 @@
 
 Unity 6000.0.63f1, URP, uGUI + TextMeshPro, DOTween, legacy Input Manager. Single player, and online for up to 4 (Netcode for GameObjects over Unity Relay).
 Scene order: Intro → MainMenu → LoadingScreen → Gameplay → Scoreboard. Every scene can also be played directly.
+Online matches go from the lobby in MainMenu to Gameplay and back.
+The attract screen and title are switched off for now, with `skipIntro` of `InsertCoin` in MainMenu.
 
 ## Structure (`Assets/_Scripts`)
 
@@ -30,6 +32,7 @@ Scene order: Intro → MainMenu → LoadingScreen → Gameplay → Scoreboard. E
 - `Aircraft Online` and `EnemySanta Online` (`Assets/_Prefabs/Online`) are variants of the single player prefabs: change those, the variants follow. A new part of `Aircraft.prefab` that only the pilot should have goes into `cockpitOnly` of `NetworkAircraft`, and is inactive in the variant.
 - A new prefab with a `NetworkObject` has to be added to `Network Prefabs`. Every `NetworkBehaviour` is in its own file.
 - A new weapon that isn't a gun must raise `Launched` and implement `LaunchCopy`, otherwise nobody else sees it.
+- Never spawn anything in `OnNetworkSpawn` of an object in the scene. On the host it runs before the others are told to load the scene, and they lose what was spawned. Wait a frame, like `OnlineMatch.ReportReady`.
 - Nothing may stop time (`Time.timeScale`) while `OnlineSession.IsActive`.
 - Two players on one computer: start the second build with `-profile second`.
 

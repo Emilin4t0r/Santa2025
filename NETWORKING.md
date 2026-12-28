@@ -13,7 +13,7 @@ Decided 2026-12-27. Update this when one of the reasons changes.
 
 ## Flow
 
-`LobbyMenu` → `OnlineSession` (signs in without an account, creates or joins, starts the network) → the host loads Gameplay for everybody → `OnlineMatch` waits until all have loaded (45 s at most), starts the clock → Scoreboard → back to the lobby.
+`LobbyMenu` → `OnlineSession` (signs in without an account, creates or joins, starts the network) → the host loads Gameplay for everybody → `OnlineMatch` waits until all have loaded (45 s at most), starts the clock → back to the lobby, which shows who won.
 
 - Shot down: new aircraft after 5 s, the score stays.
 - A player leaves: the match goes on. The host leaves: everybody returns to the menu.

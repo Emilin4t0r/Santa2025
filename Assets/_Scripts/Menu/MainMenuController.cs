@@ -25,8 +25,13 @@ public class MainMenuController : MonoBehaviour
     public void ShowTitle(bool skipAnimation)
     {
         title.gameObject.SetActive(!skipAnimation);
-        if (skipAnimation) introBlackScreen.gameObject.SetActive(false);
-        else StartCoroutine(FadeTitle());
+        if (!skipAnimation)
+        {
+            StartCoroutine(FadeTitle());
+            return;
+        }
+        introBlackScreen.gameObject.SetActive(false);
+        Cursor.visible = true;
     }
 
     IEnumerator FadeTitle()

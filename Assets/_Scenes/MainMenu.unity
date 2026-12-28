@@ -10546,7 +10546,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d1e79dc8a0989cf4ab7c3fc4852513d8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  skipIntro: 0
+  skipIntro: 1
   insertCoinText: {fileID: 323337765}
   music: {fileID: 1930846892}
   movieImg: {fileID: 391861649}
