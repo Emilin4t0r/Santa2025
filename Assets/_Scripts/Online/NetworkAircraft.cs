@@ -40,7 +40,6 @@ public class NetworkAircraft : NetworkBehaviour, IPilotInputSource
     float preparedScore;
     // Copies only
     Combatant threatened;
-    bool wasFiring;
 
     void Awake() => aircraft = GetComponent<PlayerAircraft>();
 
@@ -113,9 +112,6 @@ public class NetworkAircraft : NetworkBehaviour, IPilotInputSource
 
         aircraft.Controller.thrustPercent = controls.Value.throttle / 255f;
         aircraft.Weapons.SelectSilently(controls.Value.weapon);
-        bool firing = controls.Value.firing;
-        if (firing && !wasFiring) WarnTarget(aircraft.LockedTarget);
-        wasFiring = firing;
     }
 
     void FixedUpdate()
@@ -133,11 +129,6 @@ public class NetworkAircraft : NetworkBehaviour, IPilotInputSource
         if (threatened != null) threatened.SetGunThreat(self, true);
     }
 
-    void WarnTarget(Combatant target)
-    {
-        if (target != null) target.NotifyFiredUpon(aircraft.Combatant);
-    }
-
     /// <summary>What the copy does with its controls. It only needs the trigger, everything else arrives as a result.</summary>
     PilotInputFrame IPilotInputSource.ReadFrame() => new() { FireHeld = IsSpawned && controls.Value.firing };
 
@@ -147,7 +138,6 @@ public class NetworkAircraft : NetworkBehaviour, IPilotInputSource
         var found = aircraft.Combatant.GetComponent<NetworkCombatant>().Find(targetId);
         var target = found != null ? found.Combatant : null;
         aircraft.Weapons.Systems[system].LaunchCopy(number, target);
-        WarnTarget(target);
     }
 
     [Rpc(SendTo.NotMe, InvokePermission = RpcInvokePermission.Owner)]

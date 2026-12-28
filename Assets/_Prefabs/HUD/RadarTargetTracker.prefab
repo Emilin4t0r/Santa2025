@@ -368,7 +368,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4290572045
-  m_fontColor: {r: 0.050980397, g: 0.93725497, b: 0.7372549, a: 1}
+  m_fontColor: {r: 0, g: 1, b: 0.7764706, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -430,6 +430,19 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &141845704214562555
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7129761542590481572}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22c02585aa71d9168ced769262207bd5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  style: {fileID: 11400000, guid: 995aebeb1cfd2e3605707569256c74e9, type: 2}
 --- !u!1 &7344830481432701022
 GameObject:
   m_ObjectHideFlags: 0
@@ -499,6 +512,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   shape: {fileID: 11400000, guid: e24f58f89eb20ee57ef194ad83e8d4dc, type: 2}
+  style: {fileID: 0}
 --- !u!114 &2652769777356201784
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -512,16 +526,4 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   targetFollowSpeed: 30
---- !u!114 &141845704214562555
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7129761542590481572}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 22c02585aa71d9168ced769262207bd5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  style: {fileID: 11400000, guid: 995aebeb1cfd2e3605707569256c74e9, type: 2}
+  playerStyle: {fileID: 11400000, guid: bee3a0bc3f50be2419fb457799928478, type: 2}

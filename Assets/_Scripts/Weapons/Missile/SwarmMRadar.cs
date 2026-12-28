@@ -4,6 +4,9 @@ using UnityEngine;
 public class SwarmMRadar : MonoBehaviour
 {
     float nextTimeToScan;
+    MissileBase missile;
+
+    void Awake() => missile = GetComponent<MissileBase>();
 
     /// <summary>Returns whoever is closest to straight ahead, never the owner, or null.</summary>
     public Combatant Scan(Combatant owner, SwarmMissileStats stats)
@@ -15,7 +18,7 @@ public class SwarmMRadar : MonoBehaviour
         float bestAngle = stats.seekerHalfAngle;
         foreach (var candidate in Combatant.All)
         {
-            if (candidate == owner || !candidate.IsAlive) continue;
+            if (candidate == owner || !candidate.IsAlive || !missile.CanFind(candidate)) continue;
             Vector3 offset = candidate.transform.position - transform.position;
             if (offset.sqrMagnitude > stats.seekerRange * stats.seekerRange) continue;
             float angle = Vector3.Angle(transform.forward, offset);

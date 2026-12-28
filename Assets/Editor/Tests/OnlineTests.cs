@@ -57,6 +57,17 @@ public class OnlineTests
     [TestCase(null, "SANTA")]
     public void NamesAreCleaned(string name, string expected) => Assert.AreEqual(expected, OnlineSession.CleanName(name));
 
+    [TestCase(0, 1)]
+    [TestCase(12, 12)]
+    [TestCase(99, 30)]
+    public void MatchLengthStaysInRange(int minutes, int expected)
+    {
+        int before = GameSession.MatchMinutes;
+        GameSession.MatchMinutes = minutes;
+        Assert.AreEqual(expected, GameSession.MatchMinutes);
+        GameSession.MatchMinutes = before;
+    }
+
     [Test]
     public void DamageRouteDecides()
     {
@@ -68,6 +79,25 @@ public class OnlineTests
         thing.Take(route.last);
         Assert.AreEqual(70, thing.Current);
         UnityEngine.Object.DestroyImmediate(thing.gameObject);
+    }
+
+    [Test]
+    public void DamageKeepsItsWeapon()
+    {
+        var thing = new GameObject().AddComponent<Health>();
+        string weapon = null;
+        thing.Died += info => weapon = info.Weapon;
+        thing.Take(new DamageInfo(1000, null, "RADAR MISSILE"));
+        Assert.AreEqual("RADAR MISSILE", weapon);
+        UnityEngine.Object.DestroyImmediate(thing.gameObject);
+    }
+
+    [Test]
+    public void TrailsAreOnlyForTheOthers()
+    {
+        var aircraft = Network.NetworkConfig.Prefabs.NetworkPrefabsLists.SelectMany(list => list.PrefabList).Select(p => p.Prefab).First(p => p.TryGetComponent(out NetworkAircraft _));
+        Assert.IsEmpty(aircraft.GetComponentsInChildren<TrailRenderer>().Select(t => t.name), "The pilot would fly through their own trails");
+        Assert.AreEqual(3, aircraft.GetComponentsInChildren<TrailRenderer>(true).Count(t => t.transform.parent.name == "Trails"), "Two wingtips and the engine");
     }
 
     class Route : IDamageRoute

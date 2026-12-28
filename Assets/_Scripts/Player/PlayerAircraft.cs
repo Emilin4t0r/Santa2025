@@ -187,6 +187,8 @@ public class PlayerAircraft : MonoBehaviour
 
     void OnDied(DamageInfo info)
     {
+        // Online everybody gets a message, see OnlineMatch
+        if (IsLocal && OnlineMatch.Instance == null) Notifications.ShowOwnDeath(info.Attacker, info.Weapon);
         if (IsLocal) Instantiate(plrDeathPrefab, transform.position, Quaternion.identity);
         else
         {

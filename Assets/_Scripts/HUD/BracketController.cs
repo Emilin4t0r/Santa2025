@@ -13,6 +13,8 @@ public class BracketController : MonoBehaviour
     public float lockTime;
     [Tooltip("Style of the bracket while it is on a target.")]
     [SerializeField] HUDStyle targetStyle;
+    [Tooltip("Same, if the target is a player and not AI.")]
+    [SerializeField] HUDStyle playerStyle;
 
     PlayerAircraft player;
     Targeter targeter;
@@ -51,7 +53,7 @@ public class BracketController : MonoBehaviour
         var tracker = player.Radar.GetTracker(locked);
         if (tracker != null) MoveTo(tracker.transform, HUD.VerticalOffset);
         else MoveTo(radarTrackerParent, 0);
-        graphic.Style = tracker != null ? targetStyle : null;
+        graphic.Style = tracker == null ? null : locked.IsPlayer ? playerStyle : targetStyle;
     }
 
     void MoveTo(Transform reticle, float offset)

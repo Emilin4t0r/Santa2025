@@ -16,6 +16,7 @@ public class Combatant : MonoBehaviour
 
     readonly List<Combatant> attackers = new();
     readonly List<Combatant> gunThreats = new();
+    readonly List<MissileBase> incomingMissiles = new();
 
     Combatant target;
     Vector3 lastPosition;
@@ -24,12 +25,15 @@ public class Combatant : MonoBehaviour
     public bool IsAlive => isActiveAndEnabled && !Health.IsDead;
     /// <summary>Goes up on every respawn. Lets a missile notice that its target is a new life.</summary>
     public int Life { get; private set; }
-    /// <summary>Goes up with every decoy. Lets a missile notice that it was fooled.</summary>
-    public int Decoys { get; private set; }
+    /// <summary>Time of the last decoy. Missiles launched before it can't find this combatant any more.</summary>
+    public float DecoyedAt { get; private set; } = float.NegativeInfinity;
     /// <summary>False for copies of somebody who is flown on another computer.</summary>
     public bool IsControlledHere { get; set; } = true;
-    /// <summary>Name of the pilot. Empty in single player.</summary>
+    /// <summary>Flown by a person, here or on another computer.</summary>
+    public bool IsPlayer { get; private set; }
+    /// <summary>Name of the pilot. Empty for AI, and in single player.</summary>
     public string DisplayName { get; set; } = "";
+    public string NameInMessages => string.IsNullOrEmpty(DisplayName) ? "EVIL SANTA" : DisplayName;
     public float RespawnedAt { get; private set; } = float.NegativeInfinity;
     public float Score { get; private set; }
 
@@ -43,11 +47,11 @@ public class Combatant : MonoBehaviour
     public IReadOnlyList<Combatant> Attackers => attackers;
     /// <summary>Everyone who currently has this combatant in front of their guns.</summary>
     public IReadOnlyList<Combatant> GunThreats => gunThreats;
+    /// <summary>Missiles that are after this combatant and getting closer.</summary>
+    public IReadOnlyList<MissileBase> IncomingMissiles => incomingMissiles;
 
     public event Action<float> ScoreChanged;
     public event Action GunThreatsChanged;
-    /// <summary>Somebody started shooting at this combatant.</summary>
-    public event Action<Combatant> FiredUpon;
     /// <summary>Starts a new life at another place.</summary>
     public event Action Respawned;
     /// <summary>The current target dropped countermeasures.</summary>
@@ -72,6 +76,7 @@ public class Combatant : MonoBehaviour
     void Awake()
     {
         Health = GetComponent<Health>();
+        IsPlayer = TryGetComponent(out PlayerAircraft _);
         lastPosition = transform.position;
         Health.Damaged += CreditAttacker;
         Health.Died += OnDied;
@@ -109,12 +114,17 @@ public class Combatant : MonoBehaviour
         GunThreatsChanged?.Invoke();
     }
 
-    public void NotifyFiredUpon(Combatant attacker) => FiredUpon?.Invoke(attacker);
+    /// <summary>Only for missiles, which report themselves.</summary>
+    public void SetIncoming(MissileBase missile, bool isIncoming)
+    {
+        incomingMissiles.Remove(missile);
+        if (isIncoming) incomingMissiles.Add(missile);
+    }
 
     /// <summary>Shakes off everyone who is hunting this combatant.</summary>
     public void DropDecoy()
     {
-        Decoys++;
+        DecoyedAt = Time.time;
         // Attackers let go of their target in response, which changes the list
         foreach (var attacker in attackers.ToArray())
             attacker.Decoyed?.Invoke();

@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -23,13 +24,18 @@ public class OnlineSession : MonoBehaviour
 
     const string ResourcePath = "OnlineSession";
     const string NameProperty = "name";
+    const string AIProperty = "ai", MinutesProperty = "minutes";
+    const string On = "1", Off = "0";
     const string ProfileArgument = "-profile";
+    // The lobby service refuses more than one change per second
+    const float ShareRulesDelay = 1f;
 
     static OnlineSession instance;
 
     NetworkManager network;
     ISession session;
     bool leaving;
+    Coroutine sharingRules;
 
     /// <summary>True from the moment the connection is made, in the lobby and during matches.</summary>
     public static bool IsActive => instance != null && instance.network.IsListening && !instance.leaving;
@@ -38,6 +44,25 @@ public class OnlineSession : MonoBehaviour
     public static bool IsBusy { get; private set; }
     /// <summary>What the others type in to join.</summary>
     public static string Code => instance != null && instance.session != null ? instance.session.Code : "";
+    /// <summary>Whether AI aircraft take part in the next match. The host decides with SetAIEnemies.</summary>
+    public static bool AIEnemies
+    {
+        get
+        {
+            if (IsHost || instance == null || instance.session == null) return GameSession.AIEnemies;
+            return !instance.session.Properties.TryGetValue(AIProperty, out var property) || property.Value != Off;
+        }
+    }
+    /// <summary>Length of the next match. The host decides with SetMatchMinutes.</summary>
+    public static int MatchMinutes
+    {
+        get
+        {
+            if (IsHost || instance == null || instance.session == null) return GameSession.MatchMinutes;
+            return instance.session.Properties.TryGetValue(MinutesProperty, out var property) && int.TryParse(property.Value, out int minutes)
+                ? minutes : GameSession.DefaultMatchMinutes;
+        }
+    }
     /// <summary>Why the last attempt failed or the last session ended. Null if there is nothing to tell.</summary>
     public static string Notice { get; private set; }
 
@@ -80,6 +105,7 @@ public class OnlineSession : MonoBehaviour
             MaxPlayers = MaxPlayers,
             // Only reachable with the code
             IsPrivate = true,
+            SessionProperties = GetRules(),
             PlayerProperties = GetPlayerProperties()
         }.WithRelayNetwork();
         return await MultiplayerService.Instance.CreateSessionAsync(options);
@@ -91,6 +117,13 @@ public class OnlineSession : MonoBehaviour
 
     static Dictionary<string, PlayerProperty> GetPlayerProperties() =>
         new() { [NameProperty] = new PlayerProperty(CleanName(GameSession.PlayerName)) };
+
+    /// <summary>What the host has chosen, for the lobbies of the others.</summary>
+    static Dictionary<string, SessionProperty> GetRules() => new()
+    {
+        [AIProperty] = new SessionProperty(GameSession.AIEnemies ? On : Off),
+        [MinutesProperty] = new SessionProperty(GameSession.MatchMinutes.ToString())
+    };
 
     static async Task ConnectAsync(Func<Task<ISession>> connect)
     {
@@ -250,6 +283,53 @@ public class OnlineSession : MonoBehaviour
         if (!IsHost) return;
         instance.network.SceneManager.LoadScene(GameScenes.MainMenu, LoadSceneMode.Single);
         instance.SetLocked(false);
+    }
+
+    /// <summary>Host only. The others see it in their lobby.</summary>
+    public static void SetAIEnemies(bool on)
+    {
+        if (!IsHost) return;
+        GameSession.AIEnemies = on;
+        instance.RulesChanged();
+    }
+
+    /// <summary>Host only. The others see it in their lobby.</summary>
+    public static void SetMatchMinutes(int minutes)
+    {
+        if (!IsHost) return;
+        GameSession.MatchMinutes = minutes;
+        instance.RulesChanged();
+    }
+
+    void RulesChanged()
+    {
+        Changed?.Invoke();
+        if (sharingRules != null) StopCoroutine(sharingRules);
+        sharingRules = StartCoroutine(ShareRulesSoon());
+    }
+
+    // Together, after the last of several clicks
+    IEnumerator ShareRulesSoon()
+    {
+        yield return new WaitForSecondsRealtime(ShareRulesDelay);
+        sharingRules = null;
+        ShareRules();
+    }
+
+    async void ShareRules()
+    {
+        if (session == null || !session.IsHost) return;
+        try
+        {
+            var host = session.AsHost();
+            foreach (var rule in GetRules()) host.SetProperty(rule.Key, rule.Value);
+            await host.SavePropertiesAsync();
+        }
+        catch (Exception e)
+        {
+            // Only the others see the old rules. The match uses those of the host
+            Debug.LogWarning($"Online: could not tell the others about the rules: {e.Message}");
+        }
     }
 
     async void SetLocked(bool locked)

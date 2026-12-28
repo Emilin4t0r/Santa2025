@@ -22,7 +22,7 @@ public class ABBullet : Bullet
         float distance = Vector3.Distance(transform.position, fuseTarget.transform.position);
         if (distance > lastDistance)
         {
-            AreaDamage.Apply(transform.position, stats.blastRadius, Owner, d => stats.blastDamage * (1 - d / stats.blastRadius));
+            AreaDamage.Apply(transform.position, stats.blastRadius, Owner, stats.killName, d => stats.blastDamage * (1 - d / stats.blastRadius));
             KillBullet(hitCombatant: false);
         }
         lastDistance = distance;

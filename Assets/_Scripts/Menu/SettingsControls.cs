@@ -5,8 +5,8 @@ using UnityEngine.UI;
 /// <summary>Settings window, used in the menu and while paused.</summary>
 public class SettingsControls : MonoBehaviour
 {
-    public TextMeshProUGUI volValueText, sensValueText;
-    public Slider volSlider, sensSlider;
+    public TextMeshProUGUI volValueText, sensValueText, freeLookValueText;
+    public Slider volSlider, sensSlider, freeLookSlider;
     public Toggle toggleTT, toggleADRoll, toggleADYaw;
 
     void Awake()
@@ -22,6 +22,8 @@ public class SettingsControls : MonoBehaviour
         sensSlider.SetValueWithoutNotify(Settings.MouseSensitivity);
         volValueText.text = ToPercent(Settings.AudioVolume);
         sensValueText.text = ToPercent(Settings.MouseSensitivity);
+        freeLookSlider.SetValueWithoutNotify(Settings.FreeLookSensitivity);
+        freeLookValueText.text = ToPercent(Settings.FreeLookSensitivity);
         toggleTT.SetIsOnWithoutNotify(Settings.ShowTooltips);
         toggleADRoll.SetIsOnWithoutNotify(Settings.UseADForRoll);
         toggleADYaw.SetIsOnWithoutNotify(!Settings.UseADForRoll);
@@ -40,6 +42,12 @@ public class SettingsControls : MonoBehaviour
     {
         Settings.MouseSensitivity = sensitivity;
         sensValueText.text = ToPercent(sensitivity);
+    }
+
+    public void SetFreeLookSensitivity(float sensitivity)
+    {
+        Settings.FreeLookSensitivity = sensitivity;
+        freeLookValueText.text = ToPercent(sensitivity);
     }
 
     public void SetTooltipsVisible(bool visible) => Settings.ShowTooltips = visible;

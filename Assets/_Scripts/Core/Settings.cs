@@ -5,6 +5,7 @@ public static class Settings
 {
     const string VolumeKey = "settings.volume";
     const string SensitivityKey = "settings.mouseSensitivity";
+    const string FreeLookKey = "settings.freeLookSensitivity";
     const string RollKey = "settings.useADForRoll";
     const string TooltipsKey = "settings.showTooltips";
     const string GraphicsKey = "settings.graphicsPreset";
@@ -29,6 +30,13 @@ public static class Settings
     {
         get => PlayerPrefs.GetFloat(SensitivityKey, 0.5f);
         set => PlayerPrefs.SetFloat(SensitivityKey, value);
+    }
+
+    /// <summary>Of looking around with C.</summary>
+    public static float FreeLookSensitivity
+    {
+        get => PlayerPrefs.GetFloat(FreeLookKey, 0.4f);
+        set => PlayerPrefs.SetFloat(FreeLookKey, value);
     }
 
     /// <summary>True: A/D rolls and the mouse yaws. False: the other way around.</summary>

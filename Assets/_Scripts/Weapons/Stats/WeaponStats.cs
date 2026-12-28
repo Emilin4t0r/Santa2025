@@ -5,7 +5,11 @@ using UnityEngine;
 /// The numbers to balance a weapon with. Prefabs only hold references, like effects and models.
 /// Read at the moment they are needed, so changes during Play mode work immediately (and are kept).
 /// </summary>
-public abstract class WeaponStats : ScriptableObject { }
+public abstract class WeaponStats : ScriptableObject
+{
+    [Tooltip("How messages about a kill call it. Shared by all weapons with these stats, 29 letters at most.")]
+    public string killName;
+}
 
 [Serializable]
 public struct ShakeSettings

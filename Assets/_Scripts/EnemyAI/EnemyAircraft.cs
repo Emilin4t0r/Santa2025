@@ -80,7 +80,6 @@ public class EnemyAircraft : MonoBehaviour
 
     IEnumerator FireBurst(int shots)
     {
-        if (self.Target != null) self.Target.NotifyFiredUpon(self);
         shootLoop = SoundSpawner.SpawnSoundLoop(transform.position, transform, Sfx.EnemyShootLoop, 1);
 
         var pause = new WaitForSeconds(gunStats.fireRate);

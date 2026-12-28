@@ -12,9 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fac6d22d5f618d7a75bc0e1a65575fdf, type: 3}
   m_Name: Flares
   m_EditorClassIdentifier: 
+  killName: FLARES
   fireRate: 1
-  launchForce: 10
   flaresPerLaunch: 2
+  launchForce: 10
   flareLifetime: 10
   launchShake:
     magnitude: 0.4

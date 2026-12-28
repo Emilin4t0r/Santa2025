@@ -16,7 +16,7 @@ public class MatchController : MonoBehaviour
 
     [Tooltip("Seconds before aircraft get power. Matches the countdown at the entrance.")]
     [SerializeField] float startDelay = 9.5f;
-    [Tooltip("Length of the match in seconds.")]
+    [Tooltip("Length of the match in seconds. Online the host chooses it in the lobby.")]
     [SerializeField] float duration = 181f;
     [Tooltip("The screen starts fading this many seconds before the match ends.")]
     [SerializeField] float endFadeTime = 3f;
@@ -31,6 +31,8 @@ public class MatchController : MonoBehaviour
     /// <summary>Raised when the clock drops below 2 minutes and 1 minute.</summary>
     public event Action<int> MinutesLeft;
 
+    float Duration => OnlineMatch.Instance != null && OnlineMatch.Instance.Duration > 0 ? OnlineMatch.Instance.Duration : duration;
+
     bool fading;
     int nextMinuteMark;
 
@@ -38,7 +40,6 @@ public class MatchController : MonoBehaviour
     {
         Instance = this;
         TimeRemaining = duration;
-        nextMinuteMark = Mathf.Min(2, Mathf.CeilToInt(duration / 60f) - 1);
     }
 
     void OnDestroy()
@@ -52,6 +53,7 @@ public class MatchController : MonoBehaviour
         // Whoever began a little late catches up with the others
         float late = OnlineMatch.Instance != null ? OnlineMatch.Instance.Elapsed : 0;
         yield return new WaitForSeconds(startDelay - late);
+        nextMinuteMark = Mathf.Min(2, Mathf.CeilToInt(Duration / 60f) - 1);
         SetState(MatchState.Running);
     }
 
@@ -63,10 +65,11 @@ public class MatchController : MonoBehaviour
 
     void FixedUpdate()
     {
+        if (State == MatchState.Countdown) TimeRemaining = Duration;
         if (State != MatchState.Running) return;
 
         TimeRemaining = OnlineMatch.Instance != null
-            ? Mathf.Clamp(duration + startDelay - OnlineMatch.Instance.Elapsed, 0f, duration)
+            ? Mathf.Clamp(Duration + startDelay - OnlineMatch.Instance.Elapsed, 0f, Duration)
             : Mathf.Max(0f, TimeRemaining - Time.fixedDeltaTime);
 
         if (nextMinuteMark > 0 && TimeRemaining < nextMinuteMark * 60f)

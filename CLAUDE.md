@@ -39,6 +39,8 @@ The attract screen and title are switched off for now, with `skipIntro` of `Inse
 ## Balancing weapons
 
 - All numbers are in `Assets/_Data/Weapons/Stats` (`WeaponStats` and its subclasses), also those of the enemy guns. Weapon Definitions show them in their inspector. Prefabs only hold references.
+- `killName` of the stats is what the message about a kill calls the weapon.
+- Flares fool every missile launched before them for good, see `MissileBase.CanFind`.
 - Weapons of one `WeaponGroup` share a stats asset, because one `WeaponSystem` fires them.
 - Changes work immediately in Play mode, and are kept. Code must read stats when it needs them, not copy them, and never write to them. To switch auto aim on or off in game, set `Guns.UseAutoAim`.
 
@@ -51,7 +53,7 @@ The attract screen and title are switched off for now, with `skipIntro` of `Inse
 ## Changing the HUD
 
 - Symbols are drawn, not textures: `HUDShape` assets in `Assets/_Data/HUD` (lines and arcs, 0,0 is the middle, 100 the edge of the RectTransform). `HUDGraphic` shows one and works like an `Image`. Its own `Style` is optional and replaces the one of the shape, like on the bracket while it is on a target.
-- `Style Green` is the main style: colour, line width and glow. `Style White`, `Style Warning` and `Style Danger` have their own colour, but are based on it, so its line width and glow affect the whole HUD.
+- `Style Green` is the main style: colour, line width and glow. `Style White`, `Style Warning`, `Style Danger`, `Style Alarm` (missiles) and `Style Player` (contacts and targets that are people) have their own colour, but are based on it, so its line width and glow affect the whole HUD.
 - Texts and bars get their style from a `HUDStyled` component. Texts also need the `HUD Text` material. Scripts may change their alpha, never their colour.
 - Place things that belong to a direction with `HUD.TryProjectDirection` and `HUD.Place`. That is steady while the camera shakes.
 - Edits to these assets show immediately, also in Play mode, where they are kept.

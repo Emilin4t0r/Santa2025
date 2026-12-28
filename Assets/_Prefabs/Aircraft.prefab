@@ -7528,9 +7528,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   enemyLock: {fileID: 6730423869800730653}
-  enemyLaunch: {fileID: 5746929608500649237}
+  missileInbound: {fileID: 5746929608500649237}
   lockFlashInterval: 0.5
-  fireFlashInterval: 0.15
+  inboundFlashInterval: 0.12
 --- !u!1 &2742765455270246962
 GameObject:
   m_ObjectHideFlags: 0
@@ -8862,7 +8862,7 @@ GameObject:
   - component: {fileID: 6350734478279088615}
   - component: {fileID: 241167898146320219}
   m_Layer: 3
-  m_Name: ENEMY FIRING
+  m_Name: MSL INBOUND (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -8915,7 +8915,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: ENEMY FIRING
+  m_text: MSL INBOUND
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: d6d6c4615c8791f40bbc7ef7559770b2, type: 2}
   m_sharedMaterial: {fileID: 2100000, guid: 08d915556cca6c3e6339a11e78fab3c3, type: 2}
@@ -8925,7 +8925,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 3858784255
-  m_fontColor: {r: 1, g: 0.37098992, b: 0, a: 0.9019608}
+  m_fontColor: {r: 1, g: 0.02, b: 0.05, a: 0.9019608}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -8948,7 +8948,7 @@ MonoBehaviour:
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
   m_fontSizeMax: 72
-  m_fontStyle: 0
+  m_fontStyle: 1
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 256
   m_textAlignment: 65535
@@ -8999,7 +8999,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 22c02585aa71d9168ced769262207bd5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  style: {fileID: 11400000, guid: 779ac7e3f7ab5a828e993eac6d921cdb, type: 2}
+  style: {fileID: 11400000, guid: 79c72429ec58f954c8984ff2adadac4a, type: 2}
 --- !u!1 &3301894623587377904
 GameObject:
   m_ObjectHideFlags: 0
@@ -14435,8 +14435,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 31ac313c6b1e3f844ad4b838f675d065, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  isLocal: 1
   plrDeathPrefab: {fileID: 7070465220517492653, guid: e575b3ff106af594b8f334331d6f6ce0, type: 3}
+  copyDeathPrefab: {fileID: 0}
   terrainWarningDist: 500
   terrainWarningDistDown: 85
   launchBoostForce: 60000
@@ -14883,7 +14883,7 @@ GameObject:
   - component: {fileID: 5746929608500649237}
   - component: {fileID: 659940506258316740}
   m_Layer: 3
-  m_Name: ENEMY FIRING
+  m_Name: MSL INBOUND
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -14937,7 +14937,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: ENEMY FIRING
+  m_text: MSL INBOUND
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: d6d6c4615c8791f40bbc7ef7559770b2, type: 2}
   m_sharedMaterial: {fileID: 2100000, guid: 08d915556cca6c3e6339a11e78fab3c3, type: 2}
@@ -14947,7 +14947,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 3858784255
-  m_fontColor: {r: 1, g: 0.37098992, b: 0, a: 0.9019608}
+  m_fontColor: {r: 1, g: 0.02, b: 0.05, a: 0.9019608}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -14970,7 +14970,7 @@ MonoBehaviour:
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
   m_fontSizeMax: 72
-  m_fontStyle: 0
+  m_fontStyle: 1
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 256
   m_textAlignment: 65535
@@ -15021,7 +15021,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 22c02585aa71d9168ced769262207bd5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  style: {fileID: 11400000, guid: 779ac7e3f7ab5a828e993eac6d921cdb, type: 2}
+  style: {fileID: 11400000, guid: 79c72429ec58f954c8984ff2adadac4a, type: 2}
 --- !u!1 &3618350986932582885
 GameObject:
   m_ObjectHideFlags: 0
@@ -30534,6 +30534,7 @@ MonoBehaviour:
   bracketFollowSpeed: 50
   lockTime: 1
   targetStyle: {fileID: 11400000, guid: 779ac7e3f7ab5a828e993eac6d921cdb, type: 2}
+  playerStyle: {fileID: 11400000, guid: bee3a0bc3f50be2419fb457799928478, type: 2}
 --- !u!1 &9001442703122479495
 GameObject:
   m_ObjectHideFlags: 0

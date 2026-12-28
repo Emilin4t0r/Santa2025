@@ -20,6 +20,12 @@ public class LobbyMenu : MonoBehaviour
     [SerializeField] GameObject lobbyPage;
     [SerializeField] TextMeshProUGUI codeText, playersText;
     [SerializeField] Button startButton;
+    [Tooltip("Only the host can press it, the others see the state.")]
+    [SerializeField] Button aiButton;
+    [SerializeField] TextMeshProUGUI aiText;
+    [Tooltip("Only for the host, like aiButton.")]
+    [SerializeField] Button shorterButton, longerButton;
+    [SerializeField] TextMeshProUGUI lengthText;
 
     bool starting;
 
@@ -84,6 +90,11 @@ public class LobbyMenu : MonoBehaviour
         turntable.TogglePosition();
     }
 
+    public void ToggleAI() => OnlineSession.SetAIEnemies(!OnlineSession.AIEnemies);
+
+    public void MakeShorter() => OnlineSession.SetMatchMinutes(OnlineSession.MatchMinutes - 1);
+    public void MakeLonger() => OnlineSession.SetMatchMinutes(OnlineSession.MatchMinutes + 1);
+
     public void StartMatch()
     {
         if (starting) return;
@@ -112,6 +123,14 @@ public class LobbyMenu : MonoBehaviour
         playersText.text = text.ToString();
         startButton.gameObject.SetActive(OnlineSession.IsHost);
         startButton.interactable = !starting;
+        aiButton.interactable = OnlineSession.IsHost && !starting;
+        aiText.text = OnlineSession.AIEnemies ? "AI ENEMIES: ON" : "AI ENEMIES: OFF";
+        int minutes = OnlineSession.MatchMinutes;
+        lengthText.text = $"{minutes} MIN";
+        shorterButton.gameObject.SetActive(OnlineSession.IsHost);
+        longerButton.gameObject.SetActive(OnlineSession.IsHost);
+        shorterButton.interactable = !starting && minutes > GameSession.MinMatchMinutes;
+        longerButton.interactable = !starting && minutes < GameSession.MaxMatchMinutes;
         status.text = starting ? "Starting..." : DescribeLastMatch() + (OnlineSession.IsHost ? "Give the code to your friends." : "The host starts the match.");
     }
 

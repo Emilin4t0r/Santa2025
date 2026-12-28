@@ -2,40 +2,53 @@ using System.Collections;
 using TMPro;
 using UnityEngine;
 
-/// <summary>Warns when somebody has this aircraft in their sights or fires, and points the rear camera at them.</summary>
+/// <summary>
+/// Warns when somebody has this aircraft in their sights, and much louder about missiles on their way.
+/// Points the rear camera at whoever it is. Guns don't raise the missile alarm.
+/// </summary>
 public class ThreatWarning : MonoBehaviour
 {
     // So the text doesn't flicker when somebody only sweeps past
     const float LockFlashDelay = 0.25f;
-    const float FireWarningTime = 1f;
+    // So the alarm doesn't stutter when a missile turns around
+    const float InboundHoldTime = 0.3f;
+    const float FlareHintInterval = 6f;
 
     [Tooltip("ENEMY LOCK text.")]
     [SerializeField] TextMeshProUGUI enemyLock;
-    [Tooltip("ENEMY FIRING text.")]
-    [SerializeField] TextMeshProUGUI enemyLaunch;
+    [Tooltip("MSL INBOUND text.")]
+    [SerializeField] TextMeshProUGUI missileInbound;
     [Tooltip("Seconds between flashes.")]
     [SerializeField] float lockFlashInterval = 0.5f;
-    [SerializeField] float fireFlashInterval = 0.15f;
+    [SerializeField] float inboundFlashInterval = 0.12f;
 
     PlayerAircraft player;
     RearCamera rearCamera;
-    AudioSource lockSound;
-    Coroutine lockFlash, fireFlash;
+    AudioSource lockSound, inboundSound;
+    Coroutine lockFlash, inboundFlash;
+    float inboundUntil, nextFlareHint;
 
     void Start()
     {
         player = GetComponentInParent<PlayerAircraft>();
         rearCamera = player.GetComponentInChildren<RearCamera>(true);
         enemyLock.gameObject.SetActive(false);
-        enemyLaunch.gameObject.SetActive(false);
+        missileInbound.gameObject.SetActive(false);
         player.Combatant.GunThreatsChanged += UpdateLockWarning;
-        player.Combatant.FiredUpon += OnFiredUpon;
         UpdateLockWarning();
     }
 
     void Update()
     {
-        if (!player.HasPower || fireFlash != null) return;
+        var missiles = player.Combatant.IncomingMissiles;
+        UpdateMissileWarning(player.HasPower && missiles.Count > 0);
+        if (!player.HasPower) return;
+
+        if (missiles.Count > 0 && missiles[0].Owner != null)
+        {
+            rearCamera.Track(missiles[0].Owner);
+            return;
+        }
 
         // Keep watching the same attacker for as long as they are after us
         var attackers = player.Combatant.Attackers;
@@ -79,24 +92,39 @@ public class ThreatWarning : MonoBehaviour
         }
     }
 
-    void OnFiredUpon(Combatant attacker)
+    void UpdateMissileWarning(bool inbound)
     {
-        if (fireFlash != null || lockFlash == null) return;
-        if (player.Weapons.Countermeasures.Ammo > 0) TooltipSpawner.Show(Tooltip.Flare);
-        rearCamera.Track(attacker);
-        fireFlash = StartCoroutine(FlashFire());
+        if (inbound) inboundUntil = Time.time + InboundHoldTime;
+        bool warn = Time.time < inboundUntil;
+
+        if (inbound && player.Weapons.Countermeasures.Ammo > 0 && Time.time > nextFlareHint)
+        {
+            nextFlareHint = Time.time + FlareHintInterval;
+            TooltipSpawner.Show(Tooltip.Flare, repeat: true);
+        }
+
+        if (warn == (inboundFlash != null)) return;
+        if (warn)
+        {
+            inboundSound = SoundSpawner.SpawnSoundLoop(player.transform.position, player.transform, Sfx.MissileInbound, 0, 0.8f);
+            inboundFlash = StartCoroutine(FlashInbound());
+        }
+        else
+        {
+            StopCoroutine(inboundFlash);
+            inboundFlash = null;
+            SoundSpawner.EndLoop(ref inboundSound);
+            missileInbound.gameObject.SetActive(false);
+        }
     }
 
-    IEnumerator FlashFire()
+    IEnumerator FlashInbound()
     {
-        SoundSpawner.SpawnSound(player.transform.position, player.transform, Sfx.RwrMissile, 0, 0, 0.8f);
-        var pause = new WaitForSeconds(fireFlashInterval);
-        for (float end = Time.time + FireWarningTime; Time.time < end;)
+        var pause = new WaitForSeconds(inboundFlashInterval);
+        while (true)
         {
-            enemyLaunch.gameObject.SetActive(!enemyLaunch.gameObject.activeSelf);
+            missileInbound.gameObject.SetActive(!missileInbound.gameObject.activeSelf);
             yield return pause;
         }
-        enemyLaunch.gameObject.SetActive(false);
-        fireFlash = null;
     }
 }

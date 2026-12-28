@@ -44,7 +44,7 @@ public class Health : MonoBehaviour
         // Not "lost += taken": rounding could leave a sliver of health on a killing blow
         lost = info.Amount >= Current ? max : lost + taken;
 
-        var applied = new DamageInfo(taken, info.Attacker);
+        var applied = new DamageInfo(taken, info.Attacker, info.Weapon);
         Damaged?.Invoke(applied);
         if (IsDead) Died?.Invoke(applied);
     }

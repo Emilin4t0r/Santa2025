@@ -1,4 +1,5 @@
 using System;
+using Unity.Collections;
 using Unity.Netcode;
 using Unity.Netcode.Components;
 using UnityEngine;
@@ -12,7 +13,6 @@ using UnityEngine;
 public class NetworkCombatant : NetworkBehaviour, IDamageRoute
 {
     const ulong Nobody = ulong.MaxValue;
-    const string EnemyName = "EVIL SANTA";
 
     struct Motion : INetworkSerializeByMemcpy, IEquatable<Motion>
     {
@@ -25,13 +25,12 @@ public class NetworkCombatant : NetworkBehaviour, IDamageRoute
     readonly NetworkVariable<Motion> motion = new(new Motion { target = Nobody }, writePerm: NetworkVariableWritePermission.Owner);
 
     public Combatant Combatant { get; private set; }
-    public bool IsPlayer { get; private set; }
-    public string Name => string.IsNullOrEmpty(Combatant.DisplayName) ? EnemyName : Combatant.DisplayName;
+    public bool IsPlayer => Combatant.IsPlayer;
+    public string Name => Combatant.NameInMessages;
 
     void Awake()
     {
         Combatant = GetComponent<Combatant>();
-        IsPlayer = TryGetComponent(out PlayerAircraft _);
     }
 
     /// <summary>For somebody who needed longer to load, and missed the first hits.</summary>
@@ -72,7 +71,7 @@ public class NetworkCombatant : NetworkBehaviour, IDamageRoute
     void OnDied(DamageInfo info)
     {
         if (OnlineMatch.Instance != null)
-            OnlineMatch.Instance.OnShotDown(this, info.Attacker != null ? info.Attacker.GetComponent<NetworkCombatant>() : null);
+            OnlineMatch.Instance.OnShotDown(this, info.Attacker != null ? info.Attacker.GetComponent<NetworkCombatant>() : null, info.Weapon);
     }
 
     // ---- Damage
@@ -87,34 +86,34 @@ public class NetworkCombatant : NetworkBehaviour, IDamageRoute
         if (!(attacker != null ? attacker : this).IsOwner) return;
 
         ulong attackerId = attacker != null ? attacker.NetworkObjectId : Nobody;
-        if (IsServer) Confirm(info.Amount, attackerId);
-        else RequestDamageRpc(info.Amount, attackerId, Combatant.Life);
+        if (IsServer) Confirm(info.Amount, attackerId, info.Weapon);
+        else RequestDamageRpc(info.Amount, attackerId, info.Weapon, Combatant.Life);
     }
 
     /// <param name="life">Hits on the previous life are dropped.</param>
     [Rpc(SendTo.Server)]
-    void RequestDamageRpc(float amount, ulong attackerId, int life, RpcParams rpc = default)
+    void RequestDamageRpc(float amount, ulong attackerId, FixedString32Bytes weapon, int life, RpcParams rpc = default)
     {
         var attacker = Find(attackerId);
         if (attackerId != Nobody && attacker == null) return;
         // Everybody only reports for their own aircraft
         if ((attacker != null ? attacker : this).OwnerClientId != rpc.Receive.SenderClientId) return;
         if (life != Combatant.Life || Combatant.Health.IsDead || !(amount > 0)) return;
-        Confirm(amount, attackerId);
+        Confirm(amount, attackerId, weapon);
     }
 
     /// <summary>Host only. The results are final once the clock has run out.</summary>
-    void Confirm(float amount, ulong attackerId)
+    void Confirm(float amount, ulong attackerId, FixedString32Bytes weapon)
     {
-        if (MatchController.Instance.State != MatchState.Ended) DamageRpc(amount, attackerId);
+        if (MatchController.Instance.State != MatchState.Ended) DamageRpc(amount, attackerId, weapon);
     }
 
     // Everybody gets the same hits in the same order, so health and score are the same everywhere
     [Rpc(SendTo.ClientsAndHost)]
-    void DamageRpc(float amount, ulong attackerId)
+    void DamageRpc(float amount, ulong attackerId, FixedString32Bytes weapon)
     {
         var attacker = Find(attackerId);
-        Combatant.Health.Take(new DamageInfo(amount, attacker != null ? attacker.Combatant : null));
+        Combatant.Health.Take(new DamageInfo(amount, attacker != null ? attacker.Combatant : null, weapon.ToString()));
     }
 
     // ---- Ids

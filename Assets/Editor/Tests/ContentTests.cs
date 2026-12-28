@@ -63,6 +63,18 @@ public class ContentTests
     }
 
     [Test]
+    public void EveryWeaponHasAKillName()
+    {
+        foreach (string guid in AssetDatabase.FindAssets("t:WeaponStats"))
+        {
+            var stats = AssetDatabase.LoadAssetAtPath<WeaponStats>(AssetDatabase.GUIDToAssetPath(guid));
+            Assert.IsNotEmpty(stats.killName ?? "", stats.name);
+            // It is sent as a FixedString32Bytes
+            Assert.LessOrEqual(System.Text.Encoding.UTF8.GetByteCount(stats.killName), Unity.Collections.FixedString32Bytes.UTF8MaxLengthInBytes, stats.name);
+        }
+    }
+
+    [Test]
     public void EnemiesHaveGunStats() =>
         Assert.IsNotNull(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Prefabs/EnemySanta.prefab").GetComponent<EnemyAircraft>().GunStats);
 

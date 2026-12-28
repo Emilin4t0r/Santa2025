@@ -59,7 +59,7 @@ public class Bullet : MonoBehaviour
         if (victim != null && victim != Owner)
         {
             float amount = Stats.damage * Random.Range(1f - Stats.damageSpread, 1f + Stats.damageSpread);
-            victim.Health.ApplyDamage(new DamageInfo(amount, Owner));
+            victim.Health.ApplyDamage(new DamageInfo(amount, Owner, Stats.killName));
             KillBullet(hitCombatant: true);
         }
         else if (Random.value >= Stats.ricochetChance)

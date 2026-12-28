@@ -12,11 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cf77212eeb37204bee81ef241d11fc72, type: 3}
   m_Name: 30mm Cannon
   m_EditorClassIdentifier: 
+  killName: 30MM CANNON
   muzzleSpeed: 1000
   inaccuracy: 0.01
   bulletLifetime: 5
-  damage: 15
-  damageSpread: 0
+  damage: 10
+  damageSpread: 0.2
   ricochetChance: 0
   ammoPerGun: 150
   fireRate: 0.1

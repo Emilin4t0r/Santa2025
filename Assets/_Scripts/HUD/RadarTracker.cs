@@ -1,14 +1,15 @@
 using UnityEngine;
-using UnityEngine.UI;
 
 /// <summary>Marker that follows one radar contact on the HUD. Hides while the bracket is on the same target.</summary>
 public class RadarTracker : MonoBehaviour
 {
     public float targetFollowSpeed;
+    [Tooltip("For players. AI has the style of the shape.")]
+    [SerializeField] HUDStyle playerStyle;
 
     PlayerAircraft player;
     Combatant target;
-    Graphic image;
+    HUDGraphic image;
     TrackerHealth healthBar;
 
     public RectTransform Rect { get; private set; }
@@ -19,7 +20,8 @@ public class RadarTracker : MonoBehaviour
         target = contact;
         name = "Tracker " + contact.name;
         Rect = (RectTransform)transform;
-        image = GetComponent<Graphic>();
+        image = GetComponent<HUDGraphic>();
+        if (contact.IsPlayer) image.Style = playerStyle;
         healthBar = GetComponentInChildren<TrackerHealth>();
         healthBar.Bind(contact.Health);
         if (TryGetTargetPosition(out var position)) transform.localPosition = position;

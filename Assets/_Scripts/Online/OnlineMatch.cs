@@ -52,6 +52,8 @@ public class OnlineMatch : NetworkBehaviour
     /// <summary>In time of the host. 0 until everybody has loaded.</summary>
     readonly NetworkVariable<double> beginsAt = new();
 
+    readonly NetworkVariable<float> duration = new();
+
     // Host only
     readonly Dictionary<ulong, Pilot> pilots = new();
     int nextGift;
@@ -62,6 +64,9 @@ public class OnlineMatch : NetworkBehaviour
     float elapsed;
 
     public bool HasBegun => IsSpawned && beginsAt.Value > 0 && NetworkManager.ServerTime.Time >= beginsAt.Value;
+
+    /// <summary>Length of the match in seconds, as chosen by the host. 0 until it is known.</summary>
+    public float Duration => duration.Value;
 
     /// <summary>Seconds since the countdown began, the same for everybody.</summary>
     public float Elapsed
@@ -103,6 +108,8 @@ public class OnlineMatch : NetworkBehaviour
     {
         if (IsServer)
         {
+            // One more second, so that the clock starts with the full minutes
+            duration.Value = GameSession.MatchMinutes * 60 + 1;
             NetworkManager.OnClientDisconnectCallback += OnPlayerLeft;
             StartCoroutine(BeginAfterTimeout());
         }
@@ -174,6 +181,7 @@ public class OnlineMatch : NetworkBehaviour
     void Begin()
     {
         beginsAt.Value = NetworkManager.ServerTime.Time + BeginDelay;
+        if (!GameSession.AIEnemies) return;
         foreach (var pose in enemyPoses)
             Instantiate(enemyPrefab, pose.position, pose.rotation).NetworkObject.Spawn(destroyWithScene: true);
     }
@@ -231,10 +239,11 @@ public class OnlineMatch : NetworkBehaviour
     }
 
     /// <summary>Runs on every computer, for players and AI.</summary>
-    public void OnShotDown(NetworkCombatant victim, NetworkCombatant attacker)
+    public void OnShotDown(NetworkCombatant victim, NetworkCombatant attacker, string weapon)
     {
         if (!victim.IsPlayer && (attacker == null || !attacker.IsPlayer)) return;
-        Notifications.Show(attacker != null
+        if (victim.IsPlayer && victim.IsOwner) Notifications.ShowOwnDeath(attacker != null ? attacker.Combatant : null, weapon);
+        else Notifications.Show(attacker != null
             ? $"- {attacker.Name} shot down {victim.Name} -"
             : $"- {victim.Name} crashed -");
 

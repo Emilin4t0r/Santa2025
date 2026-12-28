@@ -7,7 +7,7 @@ public static class Sfx
     public const string MissileExplodeFar = "missile_explode_far";
     public const string SwarmLaunch = "swarm_launch";
     public const string RwrLock = "rwr_lock";
-    public const string RwrMissile = "rwr_missile";
+    public const string MissileInbound = "msl_inbound";
     public const string RwrTarget = "rwr_target";
     public const string RadarAcquire = "radar_acq";
     public const string RadarLock = "radar_lock";

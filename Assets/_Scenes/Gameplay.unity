@@ -1354461,6 +1354461,10 @@ PrefabInstance:
       propertyPath: m_AnchorMin.x
       value: 0.8
       objectReference: {fileID: 0}
+    - target: {fileID: 1930494386341395732, guid: 063f4cee3b5efe6448b04bbf602de8ed, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 88
+      objectReference: {fileID: 0}
     - target: {fileID: 1945649970443064581, guid: 063f4cee3b5efe6448b04bbf602de8ed, type: 3}
       propertyPath: volValueText
       value: 
@@ -1354775,7 +1354779,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8968394355691215482, guid: 063f4cee3b5efe6448b04bbf602de8ed, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 112
+      value: 175
       objectReference: {fileID: 0}
     - target: {fileID: 9026834749737641898, guid: 063f4cee3b5efe6448b04bbf602de8ed, type: 3}
       propertyPath: m_RaycastPadding.w
@@ -1354795,7 +1354799,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 9043821044854375743, guid: 063f4cee3b5efe6448b04bbf602de8ed, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 221
+      value: 261
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

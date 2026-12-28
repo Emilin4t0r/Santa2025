@@ -21,8 +21,10 @@ public abstract class MissileBase : MonoBehaviour
 
     Rigidbody body;
     Combatant target;
-    int targetLife, targetDecoys;
-    float age, launchSpeed, thrust;
+    int targetLife;
+    float age, launchSpeed, thrust, launchedAt;
+    // Whoever has this missile in their list of incoming ones
+    Combatant warned;
     bool exploded;
 
     /// <summary>Raised once, with the position.</summary>
@@ -33,7 +35,7 @@ public abstract class MissileBase : MonoBehaviour
 
     /// <summary>Set when it is mounted.</summary>
     public MissileStats Stats { get; set; }
-    protected Combatant Owner { get; private set; }
+    public Combatant Owner { get; private set; }
     protected bool IsArmed => age >= Stats.armingDelay;
     protected float Speed => Mathf.Clamp(thrust + launchSpeed, MinSpeed, Stats.maxSpeed);
     protected Vector3 Velocity => body.linearVelocity;
@@ -41,14 +43,16 @@ public abstract class MissileBase : MonoBehaviour
     /// <summary>Null as soon as the target was shot down, even if it has respawned since, or dropped flares.</summary>
     protected Combatant Target
     {
-        get => target != null && target.IsAlive && target.Life == targetLife && target.Decoys == targetDecoys ? target : null;
+        get => target != null && target.IsAlive && target.Life == targetLife && CanFind(target) ? target : null;
         set
         {
             target = value;
             targetLife = value != null ? value.Life : 0;
-            targetDecoys = value != null ? value.Decoys : 0;
         }
     }
+
+    /// <summary>False for somebody who dropped flares after this missile was launched. It never finds them again.</summary>
+    public bool CanFind(Combatant combatant) => combatant.DecoyedAt < launchedAt;
 
     public void HideFins()
     {
@@ -59,6 +63,7 @@ public abstract class MissileBase : MonoBehaviour
     /// <param name="lockedTarget">Null for missiles that find their own target.</param>
     public void Launch(Combatant owner, Combatant lockedTarget)
     {
+        launchedAt = Time.time;
         Owner = owner;
         Target = lockedTarget;
         transform.SetParent(null);
@@ -90,6 +95,7 @@ public abstract class MissileBase : MonoBehaviour
 
         Steer();
         if (exploded) return;
+        Warn(IsClosingIn ? Target : null);
 
         if (IsArmed)
         {
@@ -107,6 +113,25 @@ public abstract class MissileBase : MonoBehaviour
         if (age > Stats.lifeTime) Explode();
     }
 
+    bool IsClosingIn
+    {
+        get
+        {
+            var target = Target;
+            return target != null && Vector3.Dot(target.transform.position - transform.position, Velocity - target.Velocity) > 0;
+        }
+    }
+
+    void Warn(Combatant combatant)
+    {
+        if (warned == combatant) return;
+        if (warned != null) warned.SetIncoming(this, false);
+        warned = combatant;
+        if (warned != null) warned.SetIncoming(this, true);
+    }
+
+    void OnDisable() => Warn(null);
+
     protected void TurnTowards(Vector3 direction)
     {
         if (direction.sqrMagnitude < 0.0001f) return;
@@ -122,7 +147,7 @@ public abstract class MissileBase : MonoBehaviour
     {
         // If the original's aircraft is gone, nobody will tell the copy to explode
         if (exploded || (IsCopy && Owner != null)) return;
-        AreaDamage.Apply(transform.position, Stats.damageRadius, Owner, _ => Random.Range(Stats.damageRange.x, Stats.damageRange.y));
+        AreaDamage.Apply(transform.position, Stats.damageRadius, Owner, Stats.killName, _ => Random.Range(Stats.damageRange.x, Stats.damageRange.y));
         Explode();
     }
 

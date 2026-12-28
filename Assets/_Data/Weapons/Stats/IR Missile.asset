@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6fda55eb986cc57cbdbc6533eb759197, type: 3}
   m_Name: IR Missile
   m_EditorClassIdentifier: 
+  killName: IR MISSILE
   thrust: 50
   acceleration: 75
   maxSpeed: 350
@@ -20,20 +21,20 @@ MonoBehaviour:
   armingDelay: 0.45
   damageRange: {x: 30, y: 60}
   damageRadius: 10
+  fuseRadius: 8
   explosionEffectSize: 10
   visualRotationSpeed: 250
   visualSizeOnLaunch: 2
-  navigationConstant: 3.5
-  activateThrustersDelay: 0.2
-  launchSoundVolume: 1.1
-  timeToLock: 0.75
-  requireRadarLock: 0
-  fuseRadius: 8
   launchShake:
     magnitude: 0.75
     roughness: 15
     fadeOut: 0.5
+  timeToLock: 0.75
+  requireRadarLock: 0
+  navigationConstant: 3.5
+  activateThrustersDelay: 0.2
   thrusterShake:
     magnitude: 4
     roughness: 8
     fadeOut: 0.5
+  launchSoundVolume: 1.1

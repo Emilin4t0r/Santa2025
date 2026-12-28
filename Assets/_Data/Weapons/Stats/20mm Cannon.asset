@@ -12,11 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cf77212eeb37204bee81ef241d11fc72, type: 3}
   m_Name: 20mm Cannon
   m_EditorClassIdentifier: 
+  killName: 20MM CANNON
   muzzleSpeed: 1200
   inaccuracy: 0.02
   bulletLifetime: 5
-  damage: 5
-  damageSpread: 0
+  damage: 2
+  damageSpread: 0.1
   ricochetChance: 0.1
   ammoPerGun: 500
   fireRate: 0.015

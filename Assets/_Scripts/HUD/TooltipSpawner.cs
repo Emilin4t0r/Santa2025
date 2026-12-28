@@ -6,7 +6,7 @@ using UnityEngine.UI;
 
 public enum Tooltip { FireMissile, Flaps, Gift, RadarMissile, LeadIndicator, Flare, Throttle }
 
-/// <summary>Teaches the controls. Every tooltip shows up once per match, unless they are switched off.</summary>
+/// <summary>Teaches the controls. Every tooltip shows up once per match, except where it repeats. They can be switched off.</summary>
 public class TooltipSpawner : MonoBehaviour
 {
     const float HiddenX = -350f;
@@ -21,9 +21,11 @@ public class TooltipSpawner : MonoBehaviour
 
     void Awake() => instance = this;
 
-    public static void Show(Tooltip tooltip)
+    /// <param name="repeat">Also if it was shown before.</param>
+    public static void Show(Tooltip tooltip, bool repeat = false)
     {
-        if (instance != null && Settings.ShowTooltips && instance.shown.Add(tooltip)) instance.Spawn(tooltip);
+        if (instance == null || !Settings.ShowTooltips) return;
+        if (instance.shown.Add(tooltip) || repeat) instance.Spawn(tooltip);
     }
 
     void Spawn(Tooltip tooltip)

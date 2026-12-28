@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6fda55eb986cc57cbdbc6533eb759197, type: 3}
   m_Name: Radar Missile
   m_EditorClassIdentifier: 
+  killName: RADAR MISSILE
   thrust: 10
   acceleration: 50
   maxSpeed: 550
@@ -20,20 +21,20 @@ MonoBehaviour:
   armingDelay: 0.6
   damageRange: {x: 80, y: 110}
   damageRadius: 20
+  fuseRadius: 16
   explosionEffectSize: 20
   visualRotationSpeed: 1000
   visualSizeOnLaunch: 1
-  navigationConstant: 3
-  activateThrustersDelay: 0.5
-  launchSoundVolume: 0.85
-  timeToLock: 1.5
-  requireRadarLock: 1
-  fuseRadius: 16
   launchShake:
     magnitude: 0.75
     roughness: 15
     fadeOut: 0.5
+  timeToLock: 1.5
+  requireRadarLock: 1
+  navigationConstant: 3
+  activateThrustersDelay: 0.5
   thrusterShake:
     magnitude: 4
     roughness: 8
     fadeOut: 0.5
+  launchSoundVolume: 0.85

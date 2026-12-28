@@ -6,6 +6,8 @@ using UnityEngine;
 /// </summary>
 public static class GameSession
 {
+    public const int MinMatchMinutes = 1, MaxMatchMinutes = 30, DefaultMatchMinutes = 3;
+
     /// <summary>What the local player picked in the menu. Null until a loadout has been confirmed.</summary>
     public static Loadout Loadout { get; set; }
 
@@ -18,6 +20,17 @@ public static class GameSession
         get => Settings.PlayerName;
         set => Settings.PlayerName = value;
     }
+
+    /// <summary>Whether AI aircraft take part in online matches. Only the one of the host counts.</summary>
+    public static bool AIEnemies { get; set; } = true;
+
+    /// <summary>Length of online matches. Only the one of the host counts.</summary>
+    public static int MatchMinutes
+    {
+        get => matchMinutes;
+        set => matchMinutes = Mathf.Clamp(value, MinMatchMinutes, MaxMatchMinutes);
+    }
+    static int matchMinutes = DefaultMatchMinutes;
 
     /// <summary>Final ranking of the most recent online match, best first. Null after a single player match and in a new lobby.</summary>
     public static PlayerResult[] OnlineResults { get; set; }
@@ -34,6 +47,8 @@ public static class GameSession
         Loadout = null;
         LastScore = 0;
         OnlineResults = null;
+        AIEnemies = true;
+        MatchMinutes = DefaultMatchMinutes;
         SkipIntro = false;
         IsPaused = false;
     }

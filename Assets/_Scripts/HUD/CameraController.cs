@@ -11,6 +11,7 @@ public class CameraController : MonoBehaviour
 
     [Tooltip("Lower and upper limit of free look, in degrees.")]
     public float min = -60f, max = 60f;
+    [Tooltip("Of free look, at 100% in the settings.")]
     public float sensitivity;
 
     [Header("Field of view")]
@@ -40,8 +41,9 @@ public class CameraController : MonoBehaviour
 
         if (freeLooking)
         {
-            look.x = Mathf.Clamp(look.x + input.LookDelta.x * sensitivity, min, max);
-            look.y = Mathf.Clamp(look.y + input.LookDelta.y * sensitivity, min, max);
+            Vector2 turn = input.LookDelta * (sensitivity * Settings.FreeLookSensitivity);
+            look.x = Mathf.Clamp(look.x + turn.x, min, max);
+            look.y = Mathf.Clamp(look.y + turn.y, min, max);
             transform.localEulerAngles = new Vector3(-look.y, look.x, 0);
         }
         else
@@ -56,6 +58,12 @@ public class CameraController : MonoBehaviour
                 : normalFov + (Mathf.Clamp01(speed / fullZoomSpeed) - 0.5f) * speedZoomPower;
 
         if (player.HasPower && !freeLooking) FeelTurn(speed);
+    }
+
+    // Shot down while looking around: the next aircraft needs the cursor
+    void OnDisable()
+    {
+        if (freeLooking) SetFreeLook(false);
     }
 
     void SetFreeLook(bool active)

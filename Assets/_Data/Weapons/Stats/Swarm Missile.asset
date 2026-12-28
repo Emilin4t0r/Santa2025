@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4b9ec053a65f2cd76c0ae0d3d2416fa1, type: 3}
   m_Name: Swarm Missile
   m_EditorClassIdentifier: 
+  killName: SWARM MISSILE
   thrust: 180
   acceleration: 45
   maxSpeed: 650
@@ -20,21 +21,21 @@ MonoBehaviour:
   armingDelay: 0.4
   damageRange: {x: 4, y: 10}
   damageRadius: 25
+  fuseRadius: 8
   explosionEffectSize: 4
   visualRotationSpeed: 3000
   visualSizeOnLaunch: 3
+  launchShake:
+    magnitude: 0.4
+    roughness: 15
+    fadeOut: 0.5
+  fireRate: 0.075
+  seekerRange: 200
+  seekerHalfAngle: 30
+  scanInterval: 0.1
   deviationMagnitude: 0.1
   deviationFrequency: 0.01
   wanderCone: 15
   straightness: 0.05
   homingDeviation: 0.04
   finalApproach: 200
-  fuseRadius: 8
-  scanInterval: 0.1
-  seekerRange: 200
-  seekerHalfAngle: 30
-  launchShake:
-    magnitude: 0.4
-    roughness: 15
-    fadeOut: 0.5
-  fireRate: 0.075
